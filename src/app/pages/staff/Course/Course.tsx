@@ -50,7 +50,7 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                     <>
                         {/* ESG Banner */}
                         <div className="p-3">
-                            <section className="flex items-center justify-between gap-4 rounded-xl border border-emerald-400 bg-gradient-to-r from-emerald-50 via-white to-emerald-50 px-5 py-4 sm:px-6">
+                            <section className="flex items-center justify-between gap-4 rounded-xl border border-emerald-400 bg-gradient-to-r from-emerald-100 via-emerald-50 to-emerald-100 px-5 py-4 sm:px-6">
 
                                 <div className="flex items-center gap-4">
                                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl">
@@ -66,10 +66,6 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                                             Social, and Governance (ESG) topics.
                                         </p>
                                     </div>
-                                </div>
-
-                                <div className="hidden shrink-0 items-end gap-3 text-emerald-600 md:flex">
-                                    {/* Keep your existing decorative SVG icons here */}
                                 </div>
 
                             </section>

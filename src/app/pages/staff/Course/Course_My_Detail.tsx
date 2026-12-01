@@ -5,7 +5,6 @@ import { Course_type } from "../../../interfaces/course";
 import { File_type } from "../../../interfaces/file";
 import Card from "../../../components/ui_2nd/Card";
 import api, {api_file_play} from "../../../api/axios";
-import { User_type } from "../../../interfaces/user";
 
 // #region 0) --> config
     const STEPS = [
@@ -32,7 +31,6 @@ export default function Course_My() {
         const [isLoading, setIsLoading] = useState(false)
 
         // data
-        const [user] = useState<User_type | null>(location.state?.user || null);
         const [course] = useState<Course_type | null>(location.state?.course || null);
 
         // leave protection
@@ -147,7 +145,7 @@ export default function Course_My() {
             if (next) setSelectedId(next.id);
         };
         
-        const handleUpdate_enrollment = async(type: 'progress' | 'status', id?: number ) => {
+        const handleUpdate_enrollment = async(type: 'progress' | 'phase_2' | 'phase_3', id?: number ) => {
 
             // loading
             setIsLoading(true)
@@ -159,8 +157,8 @@ export default function Course_My() {
                     // UPDATE in database
                     const progress = Math.ceil( ( (doneCount+1) /totalFiles) * 50)
                     await api.put(`/enrollment/${course.enrollment?.id}`, {
-                        'fil_id': id, 
-                        'erl_progress': progress,
+                        fil_id: id, 
+                        erl_progress: progress,
 
                         switch: 'progress'
                     });
@@ -170,13 +168,13 @@ export default function Course_My() {
                     setDoneFiles((prev) => (prev.includes(id!) ? prev : [...prev, id!]));
                 }
                 // b. update 'enrollment' status
-                else if(type == 'status') {
+                else if(type == 'phase_2' || type == 'phase_3') {
 
                     // UPDATE in database
                     await api.put(`/enrollment/${course.enrollment?.id}`, {
-                        usr_id: user?.id,
+                        erl_id: course.enrollment?.id,
                         crs_id: course.id,
-                        switch: 'status'
+                        switch: type
                     });
                     
                     // UPDATE step visually
@@ -185,11 +183,10 @@ export default function Course_My() {
                     );
                 }
 
-
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode
-                console.error('Response status:', error.response?.data);
+                // console.error('Response status:', error.response?.data);
             }
             finally {
                 setIsLoading(false)
@@ -197,7 +194,6 @@ export default function Course_My() {
         };
 
        
-
     //#endregion
 
 
@@ -513,7 +509,7 @@ export default function Course_My() {
                         {/* Placeholder actions for steps 2 and 3. Replace with your real assessment / certificate flow */}
                         {erlStatus === "phase_1" && erlProgress >= 50 && (
                             <button
-                                onClick={() => handleUpdate_enrollment("status")}
+                                onClick={() => handleUpdate_enrollment("phase_2")}
                                 disabled={isLoading}
                                 className="cursor-pointer mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-semibold text-white disabled:opacity-60"
                             >
@@ -528,7 +524,7 @@ export default function Course_My() {
                         )}
                        {erlStatus === "phase_2" && erlProgress >= 100 && (
                         <button
-                                onClick={() => handleUpdate_enrollment("status")}
+                                onClick={() => handleUpdate_enrollment("phase_3")}
                                 disabled={isLoading}
                                 className="cursor-pointer mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-semibold text-white disabled:opacity-60"
                             >

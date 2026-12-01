@@ -9,6 +9,7 @@ import Form from "../../../components/ui_2nd/Form";
 import Alert from "../../../components/ui_2nd/Alert";
 import { User_type } from "../../../interfaces/user";
 import { useNavigate } from "react-router";
+import PageHeader from "../../../components/ui_2nd/PageHeader";
 
 export default function Course_All() {
 
@@ -111,6 +112,10 @@ export default function Course_All() {
 
     return (
         <>
+
+          {/* Page header */}
+          <PageHeader title="Course" description="Explore available courses and enroll to start learning."/>
+
           {/* Course */}
           <Course
               courses={databaseCourse}

@@ -5,6 +5,7 @@ import { Course_type } from "../../../interfaces/course";
 import api from "../../../api/axios";
 import { User_type } from "../../../interfaces/user";
 import { useNavigate } from "react-router";
+import PageHeader from "../../../components/ui_2nd/PageHeader";
 
 export default function Course_My() {
 
@@ -25,7 +26,6 @@ export default function Course_My() {
             console.log('data = ',data)
             navigate('/staff/courses/my/detail', {
                 state: {
-                    user: user,
                     course: data
                 }
             });
@@ -70,6 +70,10 @@ export default function Course_My() {
 
     return (
         <>
+        
+            {/* Page header */}
+            <PageHeader title="Course" description="View your enrolled courses and continue your learning journey."/>
+
             {/* Course */}
             <CourseList
                 courses={databaseCourse}
@@ -90,7 +94,7 @@ export default function Course_My() {
                         </div> 
                         {/* Button */}
                         <button onClick={() => handleOpen_detail(data)} className="w-full px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-sm font-semibold transition-colors cursor-pointer">
-                            Continue Learning
+                            {data.enrollment?.erl_status == 'phase_3' ? 'Completed' : 'Continue Learning'}
                         </button>
                     </>
                 )}

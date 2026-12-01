@@ -11,7 +11,6 @@ import api from "../../../api/axios";
     type OptionKey = (typeof OPTION_KEYS)[number];
 
     // TEMP: force 1st attempt to fail until attempt logic is implemented
-    const FORCE_FAIL_ON_FIRST_ATTEMPT = true;
 
     // ---------- helpers ----------
     const formatTime = (totalSeconds: number) => {
@@ -103,6 +102,8 @@ export default function Assessment_question() {
 
 
     // #region 2) --> method
+        const selectAnswer = (qId: number, key: OptionKey) => setAnswers((prev) => ({ ...prev, [qId]: key }));
+        
         const submit = useCallback(
             (timedOut = false) => {
                 const correct = questions.filter( (q) => answersRef.current[q.id] === q.qst_answer ).length;
@@ -112,14 +113,13 @@ export default function Assessment_question() {
                     : 0;
 
                 const realPass = correct >= requiredCorrect;
-                const passed = FORCE_FAIL_ON_FIRST_ATTEMPT && attempt === 1 ? false : realPass;
+                const passed = correct >= requiredCorrect;
+                // const passed = attempt === 1 ? false : realPass;
                 setResult({ correct, score, passed, timedOut });
                 setIsLoading(true); // handleUpdate_score() sets it back to false when done
             },
             [questions, assessment, totalQuestions, requiredCorrect, attempt]
         );
-
-        const selectAnswer = (qId: number, key: OptionKey) => setAnswers((prev) => ({ ...prev, [qId]: key }));
 
         const handleSubmit = () => {
             const unanswered = totalQuestions - Object.keys(answers).length;
@@ -142,17 +142,31 @@ export default function Assessment_question() {
             setResult(null);
         };
 
-        const handleUpdate_score = async () => {
+        const handleUpdate_score = async (type: 'pass' | 'retry') => {
+            
+            console.log('type = ',type)
+
+            // loading
             setIsLoading(true);
 
             try {
                 // UPDATE in database
-                await api.put(`/score/${assessment?.score?.id}`, {
-                    switch: 'attempt'
-                });
 
-                // UPDATE attempt visually
-                setAttempt((a) => a + 1);
+                if(type === 'pass') {
+                    await api.put(`/score/${assessment?.score?.id}`, {
+                        erl_id: assessment?.score?.scr_erl_id,
+                        crs_id: assessment?.asm_crs_id,
+                        switch: 'passed'
+                    });
+                }
+                else if (type === 'retry') {
+                    await api.put(`/score/${assessment?.score?.id}`, {
+                        switch: 'attempt'
+                    });
+
+                    // UPDATE attempt visually
+                    setAttempt((a) => a + 1);
+                }
             }
             catch (error) {
                 console.error('Error:', error);
@@ -224,7 +238,11 @@ export default function Assessment_question() {
             if (!result || hasAutoUpdatedRef.current) return;
 
             hasAutoUpdatedRef.current = true;
-            handleUpdate_score();
+
+            if(result.passed)
+                handleUpdate_score('pass');
+            else
+                handleUpdate_score('retry');
             // eslint-disable-next-line react-hooks/exhaustive-deps
         }, [result]);
     

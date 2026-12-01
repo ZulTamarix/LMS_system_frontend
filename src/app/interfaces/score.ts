@@ -4,5 +4,5 @@ export interface Score_type {
     scr_asm_id: number,
     scr_attempt: number,
     scr_score: number,
-    scr_status: number,
+    scr_status: string,
 }

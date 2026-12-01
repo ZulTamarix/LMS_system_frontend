@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 import SplitPanel from '../../../components/ui_2nd/SplitPanel';
 import Searchbar from '../../../components/ui_2nd/Searchbar';
 import { User_type } from '../../../interfaces/user';
+import PageHeader from '../../../components/ui_2nd/PageHeader';
 
 // #region --> Stat + Summary
     /* ---------- stat tile (inside each assessment card) ---------- */
@@ -53,7 +54,7 @@ export default function Dashboard() {
 
             console.log('data = ',data)
 
-            navigate('/staff/assessment/question', {
+            navigate('/staff/assessments/question', {
                 state: {
                     assessment: data,
                 },
@@ -139,12 +140,7 @@ export default function Dashboard() {
         <>
 
             {/* Page header */}
-            <header className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Assessments</h1>
-                <p className="mt-1 text-sm text-slate-500">
-                    Pick an assessment to begin. The timer starts as soon as you open it.
-                </p>
-            </header>
+            <PageHeader title="Assessments" description="Pick an assessment to begin. The timer starts as soon as you open it."/>
      
             <SplitPanel
                 content_1={
@@ -295,9 +291,18 @@ export default function Dashboard() {
 
                                                             {/* Action */}
                                                             <div className="mt-auto pt-4">
-                                                                <button onClick={() => handleOpen_assessment(item)} disabled={!isActive || Number(item.score?.scr_attempt) === 0 || item.questions?.length == 0} className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:opacity-100">
+                                                                <button onClick={() => handleOpen_assessment(item)} 
+                                                                        className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:hover:opacity-100"
+                                                                        disabled={
+                                                                            !isActive || 
+                                                                            item.score?.scr_status === 'passed' || 
+                                                                            Number(item.score?.scr_attempt) === 0 || 
+                                                                            item.questions?.length == 0
+                                                                        } 
+                                                                >
                                                                     {
                                                                         Number(item.score?.scr_attempt) === 0   ? 'Already attempted'
+                                                                                                    : item.score?.scr_status === 'passed'  ? 'Already passed'
                                                                                                     : isActive  ? 'Start assessment'
                                                                                                     : 'Not available'
                                                                     }
