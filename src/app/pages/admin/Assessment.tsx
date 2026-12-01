@@ -36,7 +36,8 @@ export default function Assessment() {
             id: 0,
             asm_crs_id: 0,
             asm_title: "",
-            asm_totalQuestion: 1,
+            asm_question_total: 1,
+            asm_question_required: 1,
             asm_timeLimit: 45,
             asm_score: 0,
             asm_status: "active",
@@ -55,7 +56,8 @@ export default function Assessment() {
                     id: 0,
                     asm_crs_id: databaseCourse[0]?.id || 0,
                     asm_title: "",
-                    asm_totalQuestion: 1,
+                    asm_question_total: 1,
+                    asm_question_required: 1,
                     asm_timeLimit: 45,
                     asm_score: 0,
                     asm_status: "active",
@@ -121,7 +123,6 @@ export default function Assessment() {
         
         // CREATE questions
         const handleCreate_question = async () => {
-            console.log('quest = ',questions)
            
             // loading
             setIsLoading(true)
@@ -160,7 +161,7 @@ export default function Assessment() {
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode
-                console.error('Response status:', error.response?.data);
+                // console.error('Response status:', error.response?.data);
             }
             finally {
                 setIsLoading(false)
@@ -179,7 +180,11 @@ export default function Assessment() {
             // loading
             setSpinner(true)
 
-            api.get(`/assessment`)
+            api.get(`/assessment`, {
+                params: {
+                    switch: 'admin'
+                }
+            })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
                 setDatabase_assessment(response.data.data);
@@ -235,22 +240,28 @@ export default function Assessment() {
                 key: "2",
                 header: "Total questions",
                 render: (row) => 
-                    <span>{row.asm_totalQuestion}</span>
+                    <span>{row.asm_question_total}</span>
             },
             {
                 key: "3",
+                header: "Total questions (required)",
+                render: (row) => 
+                    <span>{row.asm_question_required}</span>
+            },
+            {
+                key: "4",
                 header: "Time limit (minute)",
                 render: (row) => 
                     <span>{row.asm_timeLimit}</span>
             },
             {
-                key: "4",
+                key: "5",
                 header: "Total score",
                 render: (row) => 
                     <span>{row.asm_score}</span>
             },
             {
-                key: "5",
+                key: "6",
                 header: "Status",
                 render: (row) => (
                     <>
@@ -263,7 +274,7 @@ export default function Assessment() {
                 )
             },
             {
-                key: "6",
+                key: "7",
                 header: "Question Paper",
                 align: "center",
                 render: (row) => (
@@ -282,7 +293,7 @@ export default function Assessment() {
                                         setForm_question(true);
                                         setCrud('create')
                                         setQuestions(
-                                            Array.from({ length: row.asm_totalQuestion }, (_, index) => ({
+                                            Array.from({ length: row.asm_question_total }, (_, index) => ({
                                                 id: 0,
                                                 qst_asm_id: row.id!,
                                                 qst_order: index + 1,
@@ -332,7 +343,8 @@ export default function Assessment() {
 
             return (
                 data.asm_title.toLowerCase().includes(search) ||
-                String(data.asm_totalQuestion).toLowerCase().includes(search) ||
+                String(data.asm_question_total).toLowerCase().includes(search) ||
+                String(data.asm_question_required).toLowerCase().includes(search) ||
                 String(data.asm_timeLimit).toLowerCase().includes(search) ||
                 String(data.asm_score).toLowerCase().includes(search) ||
                 data.asm_status.toLowerCase().includes(search)
@@ -358,27 +370,25 @@ export default function Assessment() {
                 </button>
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-200">
                 
-                <SplitPanel
-                    content_1={
-                    <>
-                        {/* Searchbar */}
-                        <Grid>
-                            <Searchbar value={searchDatabase} onChange={(e: any) => setSearchDatabase(e.target.value)} placeholder="Search by title, duration, price ...."/>
-                        </Grid>
-                    </>
-                    }
-                    content_2={
-                    <>
-                        {/* Table */}
-                        <Grid>
-                            <Table fieldName={tableTitle_assessment} data={filteredAssessment} loading={spinner} />
-                        </Grid>
-                    </>
-                    }
-                />
-            </div>
+            <SplitPanel
+                content_1={
+                <>
+                    {/* Searchbar */}
+                    <Grid>
+                        <Searchbar value={searchDatabase} onChange={(e: any) => setSearchDatabase(e.target.value)} placeholder="Search by title, duration, price ...."/>
+                    </Grid>
+                </>
+                }
+                content_2={
+                <>
+                    {/* Table */}
+                    <Grid>
+                        <Table fieldName={tableTitle_assessment} data={filteredAssessment} loading={spinner} />
+                    </Grid>
+                </>
+                }
+            />
 
             {/* Form */} {/* Assessment */}
             <Form title={crud=='create'? 'Add Assessment':'Edit Assessment'} isOpen={formAssessment} onClose={() => setForm_assessment(false)} width="max-w-2xl"
@@ -434,7 +444,7 @@ export default function Assessment() {
                         value={assessment.asm_title}
                         onChange={(e) => setAssessment({ ...assessment, asm_title: e.target.value })}
                     />
-                    <Grid className="md:grid-cols-3">
+                    <Grid className="md:grid-cols-2">
                         <Field
                             label="Time Limit (Minutes)"
                             placeholder="Enter time limit"
@@ -449,11 +459,20 @@ export default function Assessment() {
                             onChange={(e) => setAssessment({ ...assessment, asm_score: Number(e.target.value) })}
                             type="number"
                         />
+                    </Grid>
+                    <Grid className="md:grid-cols-2">
                         <Field
                             label="Total Questions"
-                            placeholder="Enter total questionss"
-                            value={String(assessment.asm_totalQuestion)}
-                            onChange={(e) => setAssessment({ ...assessment, asm_totalQuestion: Number(e.target.value) })}
+                            placeholder="Enter total questions"
+                            value={String(assessment.asm_question_total)}
+                            onChange={(e) => setAssessment({ ...assessment, asm_question_total: Number(e.target.value) })}
+                            type="number"
+                        />
+                        <Field
+                            label="Total Questions (required)"
+                            placeholder="Enter total questions to pass"
+                            value={String(assessment.asm_question_required)}
+                            onChange={(e) => setAssessment({ ...assessment, asm_question_required: Number(e.target.value) })}
                             type="number"
                         />
                     </Grid>

@@ -18,6 +18,8 @@ import {
   IdCard,
   NotebookText,
   CreditCard,
+  ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 import exibyteLogo from "figma:asset/a4cfe9bd1927990d0a64f23cf7f0aeef602f8fa0.png";
 import api from "../api/axios";
@@ -26,6 +28,7 @@ import api from "../api/axios";
 export default function StaffLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [subOpen, setSub_open] = useState(false)
 
   const handleLogout = async() => {
     try {
@@ -43,7 +46,15 @@ export default function StaffLayout() {
   const navItems = [
     { path: "/staff/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/staff/users", label: "My Profile", icon: Users },
-    { path: "/staff/courses", label: "My Courses", icon: BookOpen },
+    // { path: "/staff/courses", label: "My Courses", icon: BookOpen },
+    {
+      label: "Course",
+      icon: BookOpen,
+      children: [
+        { path: "/staff/courses/my", label: "Enrolled" },
+        { path: "/staff/courses/all", label: "Discover" },
+      ],
+    },
     { path: "/staff/assessment", label: "Assessments", icon: NotebookText },
     { path: "/staff/certifications", label: "Certificates", icon: Award },
     { path: "/staff/reports", label: "Reports", icon: FileText },
@@ -84,25 +95,81 @@ export default function StaffLayout() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 overflow-x-hidden overflow-y-auto scrollbar-hide">
           <ul className="space-y-1">
             {navItems.map((item) => (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  end={item.path === "/staff"}
-                  onClick={() => setSidebarOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-                      isActive
-                        ? "bg-[#d97706] text-white"
-                        : "text-white hover:bg-[#1e293b]"
-                    }`
-                  }
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </NavLink>
+              <li key={item.label}>
+                {item.children ? (
+                  <>
+                    {/* Parent Menu */}
+                    <button
+                      onClick={() => setSub_open(!subOpen)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b] ${
+                        item.children.some((child) => location.pathname === child.path)
+                          ? "bg-[#1e293b]"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.label}</span>
+                      </div>
+
+                      {subOpen ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </button>
+
+                    {/* Sub Menu */}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                        subOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <ul className="ml-5 mt-1 pl-4 border-l border-blue-300/30 space-y-1">
+                          {item.children.map((child) => (
+                            <li key={child.path}>
+                              <NavLink
+                                to={child.path}
+                                onClick={() => setSidebarOpen(false)}
+                                className={({ isActive }) =>
+                                  `block px-3 py-2 rounded-lg text-md transition-all duration-200 ${
+                                    isActive
+                                      ? "bg-[#d97706] text-white"
+                                      : "text-blue-100 hover:bg-[#1e293b] hover:text-white"
+                                  }`
+                                }
+                              >
+                                {child.label}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <NavLink
+                    to={item.path}
+                    end={item.path === "/staff"}
+                    onClick={() => setSidebarOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                        isActive
+                          ? "bg-[#d97706] text-white"
+                          : "text-white hover:bg-[#1e293b]"
+                      }`
+                    }
+                  >
+                    <item.icon className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                )}
               </li>
             ))}
           </ul>
@@ -121,7 +188,7 @@ export default function StaffLayout() {
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b]"
+            className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b]"
           >
             <LogOut className="w-5 h-5" />
             <span>Logout</span>

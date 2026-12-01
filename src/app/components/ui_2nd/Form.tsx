@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 interface FormProps {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title?: string;
   children: ReactNode;
   footer?: ReactNode;
   width: string;
@@ -23,7 +23,7 @@ export default function Form({ isOpen, onClose, title, children, footer, width, 
             <div className={` relative w-full ${width} max-h-[85vh] flex flex-col rounded-xl shadow-2xl border border-gray-200 overflow-hidden  `}>
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-2 bg-white border-b border-border">
+                <div className="flex items-center justify-between px-5 py-2 bg-white border-b border-gray-400">
                     <h2 className="text-lg font-semibold text-title">
                         {title}
                     </h2>
@@ -40,7 +40,7 @@ export default function Form({ isOpen, onClose, title, children, footer, width, 
 
                 {/* Footer */}
                 {footer && (
-                    <div className="flex items-center justify-end gap-5 px-5 py-2 border-t border-border bg-gray-50">
+                    <div className="flex items-center justify-end gap-5 px-5 py-2 border-t border-gray-400 bg-gray-50">
                         {footer}
                     </div>
                 )}

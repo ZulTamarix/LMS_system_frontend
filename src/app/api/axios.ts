@@ -22,7 +22,7 @@ api.interceptors.request.use((config) => {
 });
 
 
-export const api_image = 'http://localhost:8000'
-// export const api_image = 'https://demo1.tamarix.com.my/sembunyiSpa_backend/public'
+export const api_file_newTab = 'http://127.0.0.1:8000/storage'
+export const api_file_play = 'http://localhost:8000/storage/'
 
 

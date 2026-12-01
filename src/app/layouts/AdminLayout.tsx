@@ -40,10 +40,10 @@ export default function AdminLayout() {
     { path: "/admin/courses", label: "Courses", icon: BookOpen },
     { path: "/admin/assessment", label: "Assessment", icon: NotebookText },
     // { path: "/admin/role-assignment", label: "Role-Based Assignment", icon: UserCheck },
-    { path: "/admin/training-passport", label: "Training Passport", icon: IdCard },
-    { path: "/admin/certifications", label: "Certifications", icon: Award },
+    // { path: "/admin/training-passport", label: "Training Passport", icon: IdCard },
+    // { path: "/admin/certifications", label: "Certifications", icon: Award },
     { path: "/admin/reports", label: "Reports", icon: FileText },
-    { path: "/admin/entities", label: "Entities", icon: Building2 },
+    // { path: "/admin/entities", label: "Entities", icon: Building2 },
     { path: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
@@ -117,7 +117,7 @@ export default function AdminLayout() {
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b]"
+            className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b]"
           >
             <LogOut className="w-5 h-5" />
             <span>Logout</span>

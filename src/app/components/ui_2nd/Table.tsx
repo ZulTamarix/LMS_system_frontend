@@ -1,4 +1,4 @@
-import { CircleChevronLeft, CircleChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleChevronLeft, CircleChevronRight } from "lucide-react";
 import React, { useState } from "react";
 
 export interface Column<T> {
@@ -9,18 +9,22 @@ export interface Column<T> {
   mergeRows?: boolean;
 }
 
-
 interface TableProps<T> {
   fieldName: Column<T>[];
   data: T[];
   loading?: boolean;
   skeletonRows?: number;
   emptyText?: string;
-  title?: React.ReactNode;      // optional title above the table
-  subtitle?: React.ReactNode;   // optional description under the title
-  className?: string;           // optional wrapper className
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  className?: string;
   dateNavigation?: boolean;
   onDateChange?: (date: string) => void;
+
+  // Expandable row
+  expandable?: boolean;
+  expandedContent?: (row: T) => React.ReactNode;
+  expandableKey?: (row: T) => string | number;
 }
 
 const alignClass = {
@@ -29,7 +33,10 @@ const alignClass = {
   right: "text-right",
 } as const;
 
-export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6,  emptyText = "No data found", title, subtitle, className = "", dateNavigation = false, onDateChange }: TableProps<T>) {
+export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6, emptyText = "No data found", title, subtitle, className = "", dateNavigation = false, onDateChange, expandable = false, expandedContent, expandableKey }: TableProps<T>) {
+
+  // 2nd table
+  const [expandedRow, setExpandedRow] = useState<string | number | null>(null);
  
   // #region 0) --> change date
     const pad = (n: number) => String(n).padStart(2, "0");
@@ -53,7 +60,7 @@ export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6,  
   return (
     <div className={className}>
       
-      {/* label */}
+      {/* Label */}
       {(title || subtitle || dateNavigation) && (
           <div className="mb-4 px-1">
 
@@ -92,32 +99,37 @@ export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6,  
           </div>
       )}
 
-      {/* table */}
-      <div className="relative border border-border rounded-2xl overflow-hidden overflow-x-auto scrollbar-hide shadow-sm" aria-busy={loading}>
+      {/* Table */}
+      <div className="relative border border-gray-400 rounded-2xl overflow-hidden overflow-x-auto scrollbar-hide shadow-sm" aria-busy={loading}>
         <table className="w-full border-collapse bg-blue-50">
-          <thead>
-            <tr className="border-b border-border">
-              {fieldName.map((col) => (
-                <th
-                  key={col.key}
-                  className={`px-6 py-3 text-xs font-bold uppercase tracking-wider text-title whitespace-nowrap ${alignClass[col.align ?? "left"]}`}
-                >
-                  {col.header}
+        
+        <thead>
+            <tr className="border-b border-gray-300">
+                {expandable && <th className="w-12"></th>}
+                
+                <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-title text-center whitespace-nowrap">
+                    No.
                 </th>
-              ))}
+
+                {fieldName.map((col) => (
+                    <th key={col.key} className={`px-6 py-3 text-xs font-bold uppercase tracking-wider text-title whitespace-nowrap ${alignClass[col.align ?? "left"]}`}>
+                        {col.header}
+                    </th>
+                ))}
             </tr>
-          </thead>
+        </thead>
 
           <tbody className="bg-white">
             {loading ? (
               Array.from({ length: skeletonRows }).map((_, i) => (
                 <tr key={`sk-${i}`} className="border-b border-border last:border-0">
+                  {expandable && <td className="px-4 py-4"></td>}
+                  <td className="px-6 py-4">
+                      <div className="h-3.5 w-6 mx-auto rounded-md bg-gray-200 animate-pulse" />
+                  </td>
                   {fieldName.map((col, j) => (
                     <td key={col.key} className="px-6 py-4">
-                      <div
-                        className={`h-3.5 rounded-md bg-gray-200 animate-pulse ${
-                          col.align === "right" ? "ml-auto" : col.align === "center" ? "mx-auto" : ""
-                        }`}
+                      <div className={`h-3.5 rounded-md bg-gray-200 animate-pulse ${ col.align === "right" ? "ml-auto" : col.align === "center" ? "mx-auto" : ""}`}
                         style={{ width: `${55 + ((i * 7 + j * 13) % 40)}%` }}
                       />
                     </td>
@@ -126,27 +138,78 @@ export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6,  
               ))
             ) : data.length === 0 ? (
               <tr>
-                <td
-                  colSpan={fieldName.length}
-                  className="py-4 text-center text-sm text-gray-400"
-                >
+                <td colSpan={fieldName.length + (expandable ? 2 : 1)} className="py-4 text-center text-sm text-gray-400">
                   {emptyText}
                 </td>
               </tr>
             ) : (
-              data.map((row, i) => (
-                  <tr key={i} className="border-b border-border last:border-0 hover:bg-[#FDFBF8] transition-colors">
-                      {fieldName.map((col) => {
-                          if (col.mergeRows && i !== 0) return null;
+              data.map((row, i) => {
+                  const rowKey = expandableKey ? expandableKey(row) : i;
+                  const isExpanded = expandedRow === rowKey;
 
-                          return (
-                            <td key={col.key} rowSpan={col.mergeRows ? data.length : undefined} className={`px-6 py-3 align-middle text-title text-sm whitespace-nowrap ${alignClass[col.align ?? "left"]} ${col.mergeRows ? "border-r border-border" : ""}`}>
-                                {col.render ? col.render(row) : (row as any)[col.key] ?? "—"}
-                            </td>
-                          );
-                      })}
-                  </tr>
-              ))
+                  return (
+                      <React.Fragment key={rowKey}>
+                        <>
+                          {/* Main row */}
+                          <tr
+                              onClick={() => {
+                                  if (expandable) {
+                                      setExpandedRow(isExpanded ? null : rowKey);
+                                  }
+                              }}
+                              className={`border-b border-gray-300 last:border-0 hover:bg-[#FDFBF8] transition-colors ${expandable ? "cursor-pointer" : ""}`}>
+                              
+                              {/* Index */}
+
+                              {/* Expand / Collapse */}
+                              {expandable && (
+                                  <td onClick={(e) => { e.stopPropagation(); setExpandedRow(isExpanded ? null : rowKey)}} className="px-4 py-3 text-center text-title cursor-pointer">
+                                      {isExpanded ? (
+                                          <ChevronDown size={18} className="mx-auto" />
+                                      ) : (
+                                          <ChevronRight size={18} className="mx-auto" />
+                                      )}
+                                  </td>
+                              )}
+                              <td className="px-6 py-3 text-center text-title text-sm whitespace-nowrap">
+                                  {i + 1}.
+                              </td>
+                              
+                              {fieldName.map((col) => {
+                                  if (col.mergeRows && i !== 0) return null;
+
+                                  return (
+                                      <td key={col.key} rowSpan={col.mergeRows ? data.length : undefined} className={`px-6 py-3 align-middle text-title text-sm whitespace-nowrap ${alignClass[col.align ?? "left"]} ${col.mergeRows ? "border-r border-border" : ""}`}>
+                                          {col.render ? col.render(row) : (row as any)[col.key] ?? "—"}
+                                      </td>
+                                  );
+                              })}
+                          </tr>
+
+                          {/* Expanded content */}
+                          {expandable && (
+                              <tr>
+                                  <td colSpan={fieldName.length + 2} className="p-0">
+                                      <div
+                                          className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                                              isExpanded
+                                                  ? "grid-rows-[1fr]"
+                                                  : "grid-rows-[0fr]"
+                                          }`}
+                                      >
+                                          <div className="overflow-hidden">
+                                              <div className="bg-[#F7F3EC] pl-5 pr-5 pt-5 pb-5">
+                                                  {expandedContent?.(row)}
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </td>
+                              </tr>
+                          )}
+                        </>
+                      </React.Fragment>
+                  );
+              })
             )}
           </tbody>
         </table>

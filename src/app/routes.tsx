@@ -24,8 +24,14 @@ import UnifiedLogin from "./pages/UnifiedLogin";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import Staff_Dashboard from "./pages/admin/Dashboard";
-import Staff_Courses from "./pages/staff/Course";
 import Staff_User from "./pages/staff/User";
+
+import Staff_Courses_All from "./pages/staff/Course/Course_All";
+import Staff_Courses_My from "./pages/staff/Course/Course_My";
+import Staff_Courses_My_Detail from "./pages/staff/Course/Course_My_Detail";
+
+import Staff_Assessment from "./pages/staff/Assessment/Assessment";
+import Staff_Assessment_Question from "./pages/staff/Assessment/Assessment_question";
 
 
 export const router = createBrowserRouter([
@@ -37,6 +43,13 @@ export const router = createBrowserRouter([
     path: "/admin/login",
     element: <Navigate to="/login" replace />,
   },
+
+  {
+    path: "/staff/login",
+    element: <Navigate to="/login" replace />,
+  },
+
+  // a. admin
   {
     path: "/admin",
     element: (
@@ -58,10 +71,8 @@ export const router = createBrowserRouter([
       { path: "settings", Component: Settings },
     ],
   },
-  {
-    path: "/staff/login",
-    element: <Navigate to="/login" replace />,
-  },
+
+  // b. staff
   {
     path: "/staff",
     element: (
@@ -73,11 +84,19 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/staff/dashboard" replace /> },
       { path: "dashboard", Component: Staff_Dashboard },
       { path: "users", Component: Staff_User },
-      { path: "courses", Component: Staff_Courses },
-      // { path: "course/:id", Component: StaffCourseDetail },
+      
+      { path: "courses/all", Component: Staff_Courses_All },
+      { path: "courses/my",  Component: Staff_Courses_My },
+      { path: "courses/my/detail",  Component: Staff_Courses_My_Detail },
+
+      { path: "assessment",  Component: Staff_Assessment },
+      { path: "assessment/question",  Component: Staff_Assessment_Question },
+
       { path: "certificate/:id", Component: StaffCertificate },
     ],
   },
+
+  // c. mobile
   {
     path: "/mobile",
     Component: MobileLayout,

@@ -98,7 +98,7 @@ export default function UnifiedLogin() {
                   setActiveTab("staff");
                   setAdminError("");
                 }}
-                className={`flex-1 py-4 px-6 font-medium text-sm transition-all ${
+                className={`cursor-pointer flex-1 py-4 px-6 font-medium text-sm transition-all ${
                   activeTab === "staff"
                     ? "border-b-2 border-[#d97706] text-[#d97706] bg-orange-50"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
@@ -117,7 +117,7 @@ export default function UnifiedLogin() {
                     setActiveTab("admin");
                     setAdminError("");
                   }}
-                  className={`flex-1 py-4 px-6 font-medium text-sm transition-all ${
+                  className={`cursor-pointer flex-1 py-4 px-6 font-medium text-sm transition-all ${
                     activeTab === "admin"
                       ? "border-b-2 border-[#1e3a8a] text-[#1e3a8a] bg-blue-50"
                       : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
