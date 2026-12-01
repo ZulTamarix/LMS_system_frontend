@@ -6,6 +6,7 @@ import api from "../../../api/axios";
 import { User_type } from "../../../interfaces/user";
 import { useNavigate } from "react-router";
 import PageHeader from "../../../components/ui_2nd/PageHeader";
+import { CheckCircle } from "lucide-react";
 
 export default function Course_My() {
 
@@ -75,30 +76,73 @@ export default function Course_My() {
             <PageHeader title="Course" description="View your enrolled courses and continue your learning journey."/>
 
             {/* Course */}
-            <CourseList
-                courses={databaseCourse}
-                spinner={spinner}
-                renderAction={(data) => (
-                    <>  
-                        {/* Completion */}
-                        <div className="mb-4">
-                            {/* Label */}
-                            <div className="flex items-center justify-between text-sm mb-1.5">
-                                <span className="text-gray-600">Completion</span>
-                                <span className="font-semibold text-gray-900">{data.enrollment?.erl_progress}%</span>
-                            </div>
-                            {/* Progress bar */}
-                            <div className="w-full bg-gray-200 rounded-full h-1.5">
-                                <div className="bg-[#1e3a8a] h-1.5 rounded-full transition-all" style={{ width: `${data.enrollment?.erl_progress}%` }}/>
-                            </div>
-                        </div> 
-                        {/* Button */}
-                        <button onClick={() => handleOpen_detail(data)} className="w-full px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-sm font-semibold transition-colors cursor-pointer">
-                            {data.enrollment?.erl_status == 'phase_3' ? 'Completed' : 'Continue Learning'}
-                        </button>
-                    </>
-                )}
-            />
+{/* Course_My.tsx: replace your existing <CourseList ... /> block with this */}
+<CourseList
+    courses={databaseCourse}
+    spinner={spinner}
+    renderAction={(data) => {
+        const progress = Math.min(100, Math.max(0, Number(data.enrollment?.erl_progress) || 0));
+        const isCompleted = data.enrollment?.erl_status == "phase_3";
+
+        return (
+            <>
+                {/* Completion */}
+                <div className="mb-4">
+                    <div className="mb-2 flex items-center justify-between text-sm">
+                        <span className="font-medium text-slate-700">
+                            {isCompleted ? "Course completed" : "Your progress"}
+                        </span>
+                        <span
+                            className={`text-base font-bold ${
+                                isCompleted ? "text-emerald-700" : "text-blue-900"
+                            }`}
+                        >
+                            {progress}%
+                        </span>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div
+                        role="progressbar"
+                        aria-valuenow={progress}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label="Course completion"
+                        className="h-3 w-full overflow-hidden rounded-full bg-slate-200"
+                    >
+                        <div
+                            className={`h-3 rounded-full transition-all duration-500 ${
+                                isCompleted ? "bg-emerald-600" : "bg-blue-900"
+                            }`}
+                            style={{ width: `${progress}%` }}
+                        />
+                    </div>
+                </div>
+
+                {/* Button */}
+                <button
+                    onClick={() => handleOpen_detail(data)}
+                    className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                        isCompleted
+                            ? "border-2 border-emerald-700 bg-white text-emerald-800 hover:bg-emerald-50 focus-visible:ring-emerald-600"
+                            : "bg-blue-900 text-white hover:bg-blue-950 focus-visible:ring-blue-900"
+                    }`}
+                >
+                    {isCompleted ? (
+                        <>
+                            <CheckCircle className="h-5 w-5" />
+                            Completed
+                        </>
+                    ) : (
+                        "Continue Learning"
+                    )}
+                </button>
+            </>
+        );
+    }}
+/>
+
+{/* Add to your imports: import { CheckCircle } from "lucide-react"; */}
         </>
     );
 }

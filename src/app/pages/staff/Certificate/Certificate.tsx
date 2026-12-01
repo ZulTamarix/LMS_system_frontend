@@ -142,13 +142,9 @@ export default function Certificate() {
                         {!spinner && filteredEnrollment.length > 0 && (
                             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                                 {filteredEnrollment.map((row) => (
-                                    <button
-                                        key={row.id}
-                                        onClick={() => handleOpen_detail(row)}
-                                        className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition hover:border-orange-400 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                                    >
+                                    <button onClick={() => handleOpen_detail(row)} key={row.id} className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition hover:border-orange-400 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
                                         {/* Top band (mirrors the certificate header) */}
-                                        <div className="flex items-center gap-4 bg-gradient-to-br from-blue-800 via-blue-900 to-slate-900 px-5 py-4 text-white">
+                                        <div className="flex items-center gap-4 bg-primary px-5 py-4 text-white">
                                             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/30">
                                                 <Award className="h-6 w-6 text-orange-400" strokeWidth={1.75} />
                                             </div>

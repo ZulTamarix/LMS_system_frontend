@@ -120,53 +120,47 @@ export default function Course_All() {
           <Course
               courses={databaseCourse}
               spinner={spinner}
-              renderAction={(data) => (
-                  // 1. Free
-                  data.crs_isPaid == 0 ? (
-                      <div className="space-y-2">
-                          {data.isEnrolled && (
-                              <div className="flex items-center gap-1.5 text-green-700 text-xs font-semibold">
-                                  <CheckCircle className="w-4 h-4" />
-                                  Already Enrolled
-                              </div>
-                          )}
+              renderAction={(data) => {
+                  const isFree = data.crs_isPaid == 0;
 
-                          <button onClick={() => { setCourse(data); setForm_detail(true) }} className="w-full px-4 py-2 bg-green-700 hover:bg-green-800 rounded-lg text-white text-sm font-medium cursor-pointer">
-                              View Details
-                          </button>
-
-                          <div className="flex items-center gap-2 text-xs text-gray-500 mt-3">
-                              <span>Free Course</span>
-                              <span>•</span>
-                              <span>Lifetime Access</span>
-                          </div>
-                      </div>
-                  ) : (
-                  // 2. Paid
-                      <div className="space-y-2">
+                  return (
+                      <div className="space-y-3">
+                          {/* Enrolled badge, or price for paid courses */}
                           {data.isEnrolled ? (
-                              <div className="flex items-center gap-1.5 text-green-700 text-xs font-semibold mb-2">
-                                  <CheckCircle className="w-4 h-4" />
-                                  Already Enrolled
+                              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                                  <CheckCircle className="h-4 w-4" />
+                                  Already enrolled
                               </div>
+                          ) : isFree ? (
+                              <p className="text-2xl font-bold text-emerald-700">Free</p>
                           ) : (
-                            <p className="text-orange-600 font-bold text-lg mb-2">
-                                RM {Number(data.crs_price).toFixed(2)}
-                            </p>
+                              <p className="text-2xl font-bold text-orange-700">
+                                  RM {Number(data.crs_price).toFixed(2)}
+                              </p>
                           )}
 
-                          <button onClick={() => { setCourse(data); setForm_detail(true) }} className="w-full px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors cursor-pointer">
+                          {/* Button */}
+                          <button
+                              onClick={() => {
+                                  setCourse(data);
+                                  setForm_detail(true);
+                              }}
+                              className={`w-full cursor-pointer rounded-lg px-3 py-2 text-base font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                                  isFree
+                                      ? "bg-emerald-700 hover:bg-emerald-800 focus-visible:ring-emerald-600"
+                                      : "bg-orange-600 hover:bg-orange-700 focus-visible:ring-orange-600"
+                              }`}
+                          >
                               View Details
                           </button>
 
-                          <div className="flex items-center gap-2 text-xs text-gray-500 mt-3">
-                              <span>Premium Course</span>
-                              <span>•</span>
-                              <span>Lifetime Access</span>
-                          </div>
+                          {/* Meta */}
+                          <p className="border-t border-slate-400 pt-3 text-sm text-slate-600">
+                              {isFree ? "Free course" : "Premium course"} · Lifetime access
+                          </p>
                       </div>
-                  )
-              )}
+                  );
+              }}
           />
 
           {/* Form */} {/* Detail */}

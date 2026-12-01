@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { Clock, Users, Leaf, Gift } from "lucide-react";
+import { Clock, Users, Leaf, SearchX } from "lucide-react";
 import { Course_type } from "../../../interfaces/course";
 
 import Grid from "../../../components/ui_2nd/Grid";
@@ -14,7 +13,6 @@ interface Props {
 }
 
 export default function Course({ courses, renderAction, spinner }: Props) {
-
     const [searchDatabase, setSearchDatabase] = useState("");
 
     // Search filter
@@ -34,7 +32,6 @@ export default function Course({ courses, renderAction, spinner }: Props) {
 
     return (
         <div className="space-y-6">
-
             <SplitPanel
                 content_1={
                     <Grid>
@@ -45,121 +42,145 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                         />
                     </Grid>
                 }
-
                 content_2={
                     <>
                         {/* ESG Banner */}
-                        <div className="p-3">
-                            <section className="flex items-center justify-between gap-4 rounded-xl border border-emerald-400 bg-gradient-to-r from-emerald-100 via-emerald-50 to-emerald-100 px-5 py-4 sm:px-6">
+                        <div className="p-4 pb-0">
+                            <section className="relative overflow-hidden flex items-center gap-4 rounded-xl bg-emerald-800 px-5 py-4 shadow-sm">
+                                {/* Decorative leaf */}
+                                <Leaf aria-hidden="true" className="pointer-events-none absolute -right-4 -bottom-6 h-32 w-32 -rotate-12 text-emerald-700/60" />
 
-                                <div className="flex items-center gap-4">
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl">
-                                        <Leaf className="h-12 w-12 text-emerald-600" />
-                                    </div>
-
-                                    <div>
-                                        <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
-                                            ESG Learning for a Sustainable Future
-                                        </h2>
-                                        <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                                            Build knowledge and drive impact across Environmental,
-                                            Social, and Governance (ESG) topics.
-                                        </p>
-                                    </div>
+                                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow">
+                                    <Leaf className="h-6 w-6 text-emerald-700" />
                                 </div>
 
+                                <div className="relative min-w-0">
+                                    <h2 className="text-lg font-bold text-white">
+                                        ESG Learning for a Sustainable Future
+                                    </h2>
+                                    <p className="mt-1 max-w-2xl text-xs text-emerald-50 sm:text-sm">
+                                        Build knowledge and drive impact across Environmental,
+                                        Social, and Governance (ESG) topics.
+                                    </p>
+                                </div>
                             </section>
                         </div>
 
-                        {/* Course Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
 
+                        {/* Result count */}
+                        {!spinner && (
+                            <p
+                                className="px-5 pt-5 text-sm font-medium text-slate-700"
+                                aria-live="polite"
+                            >
+                                {filteredCourse.length}{" "}
+                                {filteredCourse.length === 1 ? "course" : "courses"}
+                                {searchDatabase.trim() && (
+                                    <span className="text-slate-500">
+                                        {" "}for “{searchDatabase.trim()}”
+                                    </span>
+                                )}
+                            </p>
+                        )}
+
+                        {/* Course Cards */}
+                        <div className="grid grid-cols-1 gap-5 p-4 md:grid-cols-2 lg:grid-cols-3">
                             {spinner ? (
                                 // Skeleton UI
                                 Array.from({ length: 6 }).map((_, index) => (
-                                    <div key={index} className="bg-white border border-gray-200 rounded-xl p-5 animate-pulse">
-                                        {/* Free / Paid + Status */}
-                                        <div className="flex items-start justify-between mb-4">
-                                            <div className="h-5 w-14 bg-gray-200 rounded" />
-                                            <div className="h-5 w-16 bg-gray-200 rounded" />
+                                    <div key={index} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6">
+                                        <div className="mb-5 flex items-start justify-between">
+                                            <div className="h-6 w-16 rounded-full bg-slate-200" />
+                                            <div className="h-6 w-20 rounded-full bg-slate-200" />
                                         </div>
 
-                                        {/* Icon + Course Details */}
-                                        <div className="flex items-start gap-4 mb-4">
-                                            <div className="shrink-0 w-16 h-16 rounded-full bg-gray-200" />
-
+                                        <div className="mb-5 flex items-start gap-4">
+                                            <div className="h-14 w-14 shrink-0 rounded-xl bg-slate-200" />
                                             <div className="flex-1 space-y-3 pt-1">
-                                                <div className="h-4 w-full bg-gray-200 rounded" />
-                                                <div className="h-4 w-3/4 bg-gray-200 rounded" />
-
+                                                <div className="h-5 w-full rounded bg-slate-200" />
+                                                <div className="h-5 w-3/4 rounded bg-slate-200" />
                                                 <div className="flex gap-2">
-                                                    <div className="h-5 w-16 bg-gray-200 rounded" />
-                                                    <div className="h-5 w-20 bg-gray-200 rounded" />
+                                                    <div className="h-5 w-16 rounded bg-slate-200" />
+                                                    <div className="h-5 w-20 rounded bg-slate-200" />
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Duration + Learners */}
-                                        <div className="flex items-center gap-4 mb-3">
-                                            <div className="h-4 w-20 bg-gray-200 rounded" />
-                                            <div className="h-4 w-24 bg-gray-200 rounded" />
+                                        <div className="mb-5 flex items-center gap-5">
+                                            <div className="h-4 w-20 rounded bg-slate-200" />
+                                            <div className="h-4 w-24 rounded bg-slate-200" />
                                         </div>
 
-                                        {/* Action */}
-                                        <div className="mt-5 space-y-2">
-                                            <div className="h-10 w-full bg-gray-200 rounded-lg" />
-                                        </div>
+                                        <div className="h-11 w-full rounded-lg bg-slate-200" />
                                     </div>
                                 ))
-
+                            ) : filteredCourse.length === 0 ? (
+                                // Empty state
+                                <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
+                                    <SearchX className="mb-3 h-10 w-10 text-slate-400" />
+                                    <p className="text-base font-semibold text-slate-800">
+                                        No courses found
+                                    </p>
+                                    <p className="mt-1 text-sm text-slate-600">
+                                        Try a different title, code, or category.
+                                    </p>
+                                </div>
                             ) : (
-
                                 // Actual Course Cards
                                 filteredCourse.map((data) => {
-
-                                    const style = {
-                                        icon: <Leaf className="w-6 h-6" />,
-                                        bg: "bg-green-100",
-                                        color: "text-green-700"
-                                    };
+                                    const isFree = data.crs_isPaid == 0;
+                                    const isActive = data.crs_status === "active";
 
                                     return (
-                                        <div key={data.id} className="bg-white border border-gray-400 rounded-xl p-5 hover:shadow-md transition-shadow flex flex-col">
-
+                                        <article
+                                            key={data.id}
+                                            className={`group flex flex-col rounded-2xl border border-slate-400 border-t-4 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg focus-within:ring-2 focus-within:ring-emerald-600 ${
+                                                isFree ? "border-t-emerald-600" : "border-t-orange-500"
+                                            }`}
+                                        >
                                             {/* Free / Paid + Status */}
-                                            <div className="flex items-start justify-between mb-4">
-                                                <span className={`text-xs font-semibold px-2.5 py-1 rounded text-white ${
-                                                    data.crs_isPaid == 0 ? "bg-green-700" : "bg-orange-500"
-                                                }`}>
-                                                    {data.crs_isPaid == 0 ? "FREE" : "PAID"}
+                                           
+                                            <div className="mb-3 flex items-center justify-between">
+                                                <span
+                                                    className={`rounded-full px-3 py-1 text-sm font-bold text-white ${
+                                                        isFree ? "bg-emerald-700" : "bg-orange-600"
+                                                    }`}
+                                                >
+                                                    {isFree ? "Free" : "Paid"}
                                                 </span>
 
-                                                <span className={`text-xs px-2.5 py-1 rounded capitalize ${
-                                                    data.crs_status === "active"
-                                                        ? "bg-green-50 text-green-700"
-                                                        : "bg-gray-100 text-gray-600"
-                                                }`}>
+                                                <span
+                                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium capitalize ${
+                                                        isActive
+                                                            ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                                                            : "bg-slate-100 text-slate-700 ring-1 ring-slate-300"
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`h-2 w-2 rounded-full ${
+                                                            isActive ? "bg-emerald-600" : "bg-slate-400"
+                                                        }`}
+                                                    />
                                                     {data.crs_status}
                                                 </span>
                                             </div>
 
                                             {/* Icon + Course Details */}
-                                            <div className="flex items-start gap-4 mb-4">
-                                                <div className={`shrink-0 w-16 h-16 rounded-full flex items-center justify-center ${style.bg} ${style.color}`}>
-                                                    {style.icon}
+                                            <div className="mb-3 flex items-start gap-4">
+                                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                                                    <Leaf className="h-7 w-7" />
                                                 </div>
 
                                                 <div className="min-w-0">
-                                                    <h3 className="font-semibold text-gray-900 leading-snug mb-2">
+                                                    <h3 className="mb-2 text-lg font-bold leading-snug text-slate-900">
                                                         {data.crs_title}
                                                     </h3>
 
-                                                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                                                        <span className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-medium">
+                                                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                                                        <span className="rounded-md bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-800">
                                                             {data.crs_code}
                                                         </span>
-
-                                                        <span className="text-gray-500">
+                                                        <span className="text-slate-700">
                                                             {data.crs_category}
                                                         </span>
                                                     </div>
@@ -167,28 +188,28 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                                             </div>
 
                                             {/* Duration + Learners */}
-                                            <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
-                                                <div className="flex items-center gap-1.5">
-                                                    <Clock className="w-4 h-4" />
-                                                    <span>{data.crs_duration} mins</span>
+                                            <div className="mb-3 flex items-center gap-5 border-t border-slate-200 pt-4 text-sm text-slate-700">
+                                                <div className="flex items-center gap-2">
+                                                    <Clock className="h-5 w-5 text-slate-500" />
+                                                    <span className="font-medium">
+                                                        {data.crs_duration} mins
+                                                    </span>
                                                 </div>
 
-                                                <div className="flex items-center gap-1.5">
-                                                    <Users className="w-4 h-4" />
-                                                    <span>{data.total_learner} learners</span>
+                                                <div className="flex items-center gap-2">
+                                                    <Users className="h-5 w-5 text-slate-500" />
+                                                    <span className="font-medium">
+                                                        {data.total_learner} learners
+                                                    </span>
                                                 </div>
                                             </div>
 
                                             {/* Action */}
-                                            <div className="mt-auto">
-                                                {renderAction(data)}
-                                            </div>
-
-                                        </div>
+                                            <div className="mt-auto">{renderAction(data)}</div>
+                                        </article>
                                     );
                                 })
                             )}
-
                         </div>
                     </>
                 }
