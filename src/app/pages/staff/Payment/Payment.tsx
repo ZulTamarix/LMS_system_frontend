@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BookOpenCheck, CheckCircle2, CreditCard, Receipt, RotateCcw, SearchX, Wallet, XCircle } from "lucide-react";
 
 import api from "../../../api/axios";
@@ -11,6 +11,9 @@ import Searchbar from "../../../components/ui_2nd/Searchbar";
 import PageHeader from "../../../components/ui_2nd/PageHeader";
 import ResultCount from "../../../components/ui_2nd/ResultCount";
 import DatabaseState from "../../../components/ui_2nd/DatabaseState";
+import CardBase from "../../../components/ui_2nd/Card_base";
+import CardInfo from "../../../components/ui_2nd/Card_info";
+import { Payment_type } from "../../../interfaces/payment";
 
 
 // #region --> config
@@ -19,16 +22,16 @@ import DatabaseState from "../../../components/ui_2nd/DatabaseState";
         "Course enrollment": {
             label: "Enrollment",
             icon: BookOpenCheck,
-            band: "bg-amber-600",
-            tile: "bg-amber-100 text-amber-700",
-            button: "bg-amber-600 hover:bg-amber-700 focus-visible:ring-amber-600",
+            band: "bg-orange-600",
+            tile: "bg-orange-100 text-orange-700",
+            button: "bg-orange-600 hover:bg-orange-700 focus-visible:ring-orange-600",
         },
         "Assessment retake": {
             label: "Retake",
             icon: RotateCcw,
-            band: "bg-purple-600",
+            band: "bg-purple-700",
             tile: "bg-purple-100 text-purple-700",
-            button: "bg-purple-600 hover:bg-purple-700 focus-visible:ring-purple-600",
+            button: "bg-purple-700 hover:bg-purple-800 focus-visible:ring-purple-700",
         },
     } as const;
 
@@ -64,33 +67,89 @@ import DatabaseState from "../../../components/ui_2nd/DatabaseState";
 export default function Payment() {
 
     // #region 1) --> useState
+        // searchbar
         const [searchDatabase, setSearchDatabase] = useState('')
+        // spinner
         const [spinner, setSpinner] = useState(true)
-        const [databasePayment, setDatabase_payment] = useState<Enrollment_type[]>([])
+        // loading
+        const [isLoading, setIsLoading] = useState(false)
+        // user
         const [user, ] = useState<User_type | null>(() => {
             return JSON.parse(localStorage.getItem('user') || 'null');
         });
+        // form
+        const [payment, setPayment] = useState<Payment_type>();
+
     // #endregion
 
 
-    // #region 2) --> database
-        useEffect(() => {
-            setSpinner(true)
+    // #region 3) --> method
+        const handelUpdate_payment = async(data: Enrollment_type) => {
 
-            api.get(`/payment`, {
-                params: {
-                    usr_id: user?.id,
-                    switch: 'staff',
-                }
-            })
-            .then((response) => setDatabase_payment(response.data.data))
-            .catch((error) => console.error('Error fetching:', error))
-            .finally(() => setSpinner(false))
-        }, [user?.id]);
+            const test = {
+                 erl_id: data.id,
+                    erl_crs_id: data.course?.id
+            }
+            // console.log('test = ',test)
+
+            // loading
+            setIsLoading(true)
+
+            // UPDATE data
+            try {
+                await api.put(`/payment/${data.payment?.id}`, {
+                    erl_id: data.id,
+                    erl_crs_id: data.course?.id
+                });
+                fetchData_payment()
+            }
+            catch(error) {
+                console.error('Error:', error); // use only to remove warning on vscode
+                // console.error('Response status:', error.response?.data);
+            }
+            finally {
+                setIsLoading(false)
+            }
+        }
+
     //#endregion
 
 
-    // #region 3) --> searchbar
+    // #region 4) --> database
+
+        // fetch payment
+        const [databasePayment, setDatabase_payment] = useState<Enrollment_type[]>([])
+        const fetchData_payment = useCallback(() => {
+
+            // loading
+            setSpinner(true)
+
+            api.get(`/payment`, {
+              params: {
+                usr_id: user?.id,
+                switch: 'staff',
+              }
+            })
+            .then((response) => {
+                // console.log('response  = ',response.data.data)
+                setDatabase_payment(response.data.data);
+            })
+            .catch((error) => {
+                console.error('Error fetching:', error);
+            })
+            .finally(() => {
+              setSpinner(false)
+            })
+        }, []);
+
+        useEffect(() => {
+            fetchData_payment()
+        }, [])
+        
+    //#endregion
+
+
+    // #region 5) --> searchbar
         const filteredPayment = databasePayment.filter((data) => {
             const search = searchDatabase.toLowerCase().trim()
 
@@ -137,78 +196,59 @@ export default function Payment() {
 
                         {/* Payment cards */}
                         {!spinner && filteredPayment.length > 0 && (
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                                {filteredPayment.map((row) => {
+                            <CardBase
+                                columns={3}
+                                items={filteredPayment.map((row) => {
                                     const reason = REASON[row.payment?.pym_reason as keyof typeof REASON] ?? REASON_FALLBACK;
-                                    const ReasonIcon = reason.icon;
                                     const done = DONE[row.payment?.pym_status as keyof typeof DONE];
-                                    const isPaid = row.payment?.pym_status === 'paid';
+                                    const isPaid = row.payment?.pym_status === "paid";
+                                    const ReasonIcon = reason.icon;
                                     const ActionIcon = done?.icon ?? CreditCard;
 
-                                    return (
-                                        // <article key={row.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm transition-shadow hover:shadow-lg">
-                                        <article key={row.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                                            {/* Reason */}
-                                            <div className={`px-5 py-2.5 text-center text-base font-bold tracking-wide text-white ${reason.band}`}>
-                                                {reason.label}
+                                    return {
+                                        id: row.id,
+                                        header: reason.label,
+                                        headerColor: reason.band,
+                                        icon: <ReasonIcon size={28} strokeWidth={1.75} />,
+                                        iconColor: reason.tile,
+                                        title: row.course?.crs_title,
+                                        subtitleLabel: row.payment?.pym_payment_no,
+
+                                        content: (
+                                            <div className="mt-5 grid grid-cols-2 gap-3">
+                                                <CardInfo
+                                                    icon={Receipt}
+                                                    label="Due"
+                                                    data={formatMoney(row.course?.crs_price)}
+                                                />
+
+                                                <CardInfo
+                                                    icon={CreditCard}
+                                                    label="Paid"
+                                                    data={formatMoney(row.payment?.pym_price)}
+                                                />
                                             </div>
+                                        ),
 
-                                            <div className="flex flex-1 flex-col p-5">
-
-                                                {/* Illustration + course */}
-                                                <div className="flex items-center gap-4">
-                                                    <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${reason.tile}`}>
-                                                        <ReasonIcon size={28} strokeWidth={1.75} />
-                                                    </div>
-
-                                                    <h3 className="line-clamp-2 min-w-0 flex-1 text-lg font-bold leading-snug text-slate-900">
-                                                        {row.course?.crs_title}
-                                                    </h3>
-                                                </div>
-
-                                                {/* Amounts */}
-                                                <div className="mt-5 grid grid-cols-2 gap-3">
-                                                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                                                        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                                            <Receipt size={14} className="text-slate-500" />
-                                                            Due
-                                                        </div>
-                                                        <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
-                                                            {formatMoney(row.course?.crs_price)}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className={`rounded-lg border px-3 py-2.5 ${isPaid ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
-                                                        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                                            <CreditCard size={14} className={isPaid ? 'text-emerald-600' : 'text-slate-500'} />
-                                                            Paid
-                                                        </div>
-                                                        <p className={`mt-1 text-lg font-bold tabular-nums ${isPaid ? 'text-emerald-800' : 'text-slate-900'}`}>
-                                                            {formatMoney(row.payment?.pym_price)}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                {/* Action */}
-                                                <div className="mt-auto pt-5">
-                                                    <button
-                                                        onClick={() => { /*KIV for now*/ }}
-                                                        disabled={!!done}
-                                                        className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                                                            done
-                                                                ? `cursor-not-allowed ${done.style}`
-                                                                : `cursor-pointer text-white ${reason.button}`
-                                                        }`}
-                                                    >
-                                                        <ActionIcon size={18} />
-                                                        {done?.label ?? 'Pay now'}
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    );
+                                        action: (
+                                            <button
+                                                disabled={!!done || isLoading}
+                                                onClick={() => handelUpdate_payment(row)}
+                                                className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-all ${
+                                                    done
+                                                        ? `cursor-not-allowed ${done.style}`
+                                                        : isLoading
+                                                            ? "cursor-not-allowed bg-gray-300 text-gray-500 opacity-60"
+                                                            : `cursor-pointer text-white ${reason.button}`
+                                                }`}
+                                            >
+                                                <ActionIcon size={18} />
+                                                {done?.label ?? "Pay now"}
+                                            </button>
+                                        ),
+                                    };
                                 })}
-                            </div>
+                            />
                         )}
 
                     </Grid>

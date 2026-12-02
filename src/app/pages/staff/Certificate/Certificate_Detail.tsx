@@ -41,64 +41,77 @@ export default function Certificate_Detail() {
               })
             : "-";
 
-            const handleDownload = async () => {
-                if (!certificateRef.current || isDownloading) return;
+        const handleDownload = async () => {
+            if (!certificateRef.current || isDownloading) return;
 
-                // open the tab synchronously (inside the click) so popup blockers allow it
-                const previewTab = window.open("", "_blank");
+            // Open tab synchronously to avoid popup blockers
+            const previewTab = window.open("", "_blank");
+
+            if (previewTab) {
+                previewTab.document.title = "Generating certificate...";
+                previewTab.document.body.innerHTML =
+                    "<p style='font-family:sans-serif;padding:24px;color:#475569'>Generating certificate...</p>";
+            }
+
+            setIsDownloading(true);
+
+            try {
+                const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+                    import("html2canvas-pro"),
+                    import("jspdf"),
+                ]);
+
+                const el = certificateRef.current;
+
+                const canvas = await html2canvas(el, {
+                    scale: 2,
+                    backgroundColor: "#ffffff",
+                    useCORS: true,
+                });
+
+                const imgData = canvas.toDataURL("image/png");
+
+                // Always A4 portrait
+                const pdf = new jsPDF({
+                    orientation: "portrait",
+                    unit: "mm",
+                    format: "a4",
+                });
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+
+                // Stretch image to fill the entire A4 page
+                pdf.addImage(
+                    imgData,
+                    "PNG",
+                    0,
+                    0,
+                    pageWidth,
+                    pageHeight
+                );
+
+                // Generate PDF blob
+                const blob = pdf.output("blob");
+                const url = URL.createObjectURL(blob);
+
                 if (previewTab) {
-                    previewTab.document.title = "Generating certificate...";
-                    previewTab.document.body.innerHTML =
-                        "<p style='font-family:sans-serif;padding:24px;color:#475569'>Generating certificate...</p>";
+                    previewTab.location.href = url;
+                } else {
+                    pdf.save(`Certificate-${certificateNo}.pdf`);
                 }
 
-                setIsDownloading(true);
-                try {
-                    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-                        import("html2canvas-pro"),
-                        import("jspdf"),
-                    ]);
+                // Release memory later
+                setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
-                    const el = certificateRef.current;
-                    const canvas = await html2canvas(el, {
-                        scale: 2,
-                        backgroundColor: "#ffffff",
-                        useCORS: true,
-                    });
-
-                    const imgData = canvas.toDataURL("image/png");
-                    const w = el.offsetWidth;
-                    const h = el.offsetHeight;
-
-                    const pdf = new jsPDF({
-                        orientation: w > h ? "landscape" : "portrait",
-                        unit: "px",
-                        format: [w, h],
-                        hotfixes: ["px_scaling"],
-                    });
-                    pdf.addImage(imgData, "PNG", 0, 0, w, h);
-
-                    // blob URL -> browser PDF viewer (has its own download button)
-                    const blob = pdf.output("blob");
-                    const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
-
-                    if (previewTab) {
-                        previewTab.location.href = url;
-                    } else {
-                        // popup was blocked -> fall back to a normal download
-                        pdf.save(`Certificate-${certificateNo}.pdf`);
-                    }
-
-                    // free memory later (don't revoke immediately or the tab may fail to load)
-                    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-                } catch (err) {
-                    console.error(err);
-                    previewTab?.close();
-                    alert("Failed to generate the PDF. Please try again.");
-                } finally {
-                    setIsDownloading(false);
-                }
-            };
+            } catch (err) {
+                console.error(err);
+                previewTab?.close();
+                alert("Failed to generate the PDF. Please try again.");
+            } finally {
+                setIsDownloading(false);
+            }
+        };
 
         const handleShare = async () => {
             const shareData = {
@@ -152,7 +165,7 @@ export default function Certificate_Detail() {
             <Grid className="p-10">
 
                 {/* Banner */}
-                <div className="p-4 print:hidden">
+                <div className="p-4 pt-0 print:hidden">
                     <section role="status" className="relative flex items-center gap-4 overflow-hidden rounded-xl bg-emerald-700 px-5 py-4 shadow-sm">
                    
                         {/* Decorative icon */}
@@ -182,69 +195,108 @@ export default function Certificate_Detail() {
 
                 {/* Certificate */}
                 <div className="p-3 print:p-3">
-                    <article ref={certificateRef} className="overflow-hidden rounded-2xl border-2 border-orange-500 bg-white shadow-lg">
-                    
-                        {/* Top band */}
-                        <header className="flex flex-col items-center bg-gradient-to-br from-blue-800 via-blue-900 to-slate-950 px-6 py-8 text-center text-white">
-                            <Award className="h-12 w-12 text-orange-400" strokeWidth={2} />
-                            <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">Certificate of Completion</h2>
-                            <p className="mt-2 text-sm font-medium text-white sm:text-base">Professional Training Program</p>
+                    <article ref={certificateRef} className="overflow-hidden rounded-2xl border-2 border-orange-500 bg-white shadow-lg [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
+
+                        <header className="relative flex flex-col items-center overflow-hidden bg-gradient-to-br from-blue-800 via-blue-900 to-slate-950 px-6 py-8 text-center text-white">
+                            {/* Header texture */}
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                                <div className="absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.10)_1px,transparent_1px)] [background-size:16px_16px]" />
+                                <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-orange-500/20 blur-3xl" />
+                                <div className="absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl" />
+                            </div>
+
+                            <div className="relative z-10 flex flex-col items-center">
+                                <Award className="h-12 w-12 text-orange-400" strokeWidth={2} />
+                                <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">Certificate of Completion</h2>
+                                <p className="mt-2 text-sm font-medium text-white sm:text-base">Professional Training Program</p>
+                            </div>
                         </header>
 
                         {/* Body */}
-                        <div className="px-6 py-10 text-center sm:px-12">
+                        <div className="relative bg-gradient-to-b from-orange-50/70 via-white to-blue-50/70 px-6 py-10 text-center sm:px-12">
+                            {/* Background decoration (behind content) */}
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
 
-                            <p className="text-base font-medium text-slate-800">This is to certify that</p>
-                            <h3 className="mx-auto mt-4 inline-block border-b-4 border-orange-500 px-8 pb-2 text-4xl font-extrabold text-slate-950 sm:text-5xl">
-                                {enrollment?.user?.usr_name ?? 'No name'}
-                            </h3>
-                            <p className="mt-6 text-base font-medium text-slate-800">has successfully completed</p>
+                                {/* Subtle dot pattern */}
+                                <div className="absolute inset-0 [background-image:radial-gradient(rgba(30,58,138,0.14)_1px,transparent_1px)] [background-size:18px_18px]" />
 
-                            <h4 className="mt-3 text-2xl font-bold text-blue-900 sm:text-3xl">
-                                {courseTitle}
-                            </h4>
+                                {/* Soft color glows in opposite corners */}
+                                <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-orange-300/30 blur-3xl" />
+                                <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-blue-400/25 blur-3xl" />
 
-                            {/* Date + ID */}
-                            <div className="mx-auto mt-8 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div className={`${DETAIL}`}>
-                                    <CalendarDays className="h-6 w-6 text-blue-800" />
-                                    <p className="mt-1 text-sm font-medium text-slate-700">Date of Completion</p>
-                                    <p className="text-base font-bold text-slate-950">{completedDate}</p>
-                                </div>
+                                {/* Big faint watermark */}
+                                <Award
+                                    className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 text-blue-900/[0.05]"
+                                    strokeWidth={1}
+                                />
 
-                                <div className={`${DETAIL}`}>
-                                    <Award className="h-6 w-6 text-orange-600" />
-                                    <p className="mt-1 text-sm font-medium text-slate-700">Certificate ID</p>
-                                    <p className="text-base font-bold text-slate-950">{certificateNo}</p>
-                                </div>
+                                {/* Double inner frame */}
+                                <div className="absolute inset-3 rounded-xl border border-orange-300/70" />
+                                <div className="absolute inset-5 rounded-lg border border-blue-900/10" />
+
+                                {/* Bold corner accents */}
+                                {/* <div className="absolute left-3 top-3 h-10 w-10 rounded-tl-xl border-l-4 border-t-4 border-orange-500" />
+                                <div className="absolute right-3 top-3 h-10 w-10 rounded-tr-xl border-r-4 border-t-4 border-orange-500" />
+                                <div className="absolute bottom-3 left-3 h-10 w-10 rounded-bl-xl border-b-4 border-l-4 border-orange-500" />
+                                <div className="absolute bottom-3 right-3 h-10 w-10 rounded-br-xl border-b-4 border-r-4 border-orange-500" /> */}
                             </div>
 
-                            {/* Signatures */}
-                            <div className="mx-auto mt-10 max-w-2xl border-t-2 border-slate-400 pt-8">
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="flex flex-col items-center">
-                                        <p className="font-serif text-xl italic font-semibold text-slate-950 sm:text-2xl">John Smith</p>
-                                        <div className="mt-2 w-full max-w-[180px] border-t-2 border-slate-900 pt-1">
-                                            <p className="text-sm font-bold text-slate-900">Training Director</p>
-                                        </div>
-                                        <p className="text-xs font-medium text-slate-700 sm:text-sm">Learning &amp; Development</p>
+                            {/* Content (sits above the background) */}
+                            <div className="relative z-10">
+
+                                <p className="text-base font-medium text-slate-800">This is to certify that</p>
+                                <h3 className="mx-auto mt-4 inline-block border-b-4 border-orange-500 px-8 pb-2 text-4xl font-extrabold text-slate-950 sm:text-5xl">
+                                    {enrollment?.user?.usr_name ?? 'No name'}
+                                </h3>
+                                <p className="mt-6 text-base font-medium text-slate-800">has successfully completed</p>
+
+                                <h4 className="mt-3 text-2xl font-bold text-blue-900 sm:text-3xl">
+                                    {courseTitle}
+                                </h4>
+
+                                {/* Date + ID */}
+                                <div className="mx-auto mt-8 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
+                                    <div className={`${DETAIL}`}>
+                                        <CalendarDays className="h-6 w-6 text-blue-800" />
+                                        <p className="mt-1 text-sm font-medium text-slate-700">Date of Completion</p>
+                                        <p className="text-base font-bold text-slate-950">{completedDate}</p>
                                     </div>
 
-                                    <div className="flex flex-col items-center">
-                                        <p className="font-serif text-xl italic font-semibold text-slate-950 sm:text-2xl">{enrollment?.user?.usr_name}</p>
-                                        <div className="mt-2 w-full max-w-[180px] border-t-2 border-slate-900 pt-1">
-                                            <p className="text-sm font-bold text-slate-900">Learner</p>
-                                        </div>
-                                        <p className="text-xs font-medium text-slate-700 sm:text-sm">{enrollment?.user?.usr_company}</p>
+                                    <div className={`${DETAIL}`}>
+                                        <Award className="h-6 w-6 text-orange-600" />
+                                        <p className="mt-1 text-sm font-medium text-slate-700">Certificate ID</p>
+                                        <p className="text-base font-bold text-slate-950">{certificateNo}</p>
                                     </div>
                                 </div>
 
-                                {/* Seal */}
-                                <div className="mt-6 flex justify-center">
-                                    <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-orange-300 bg-gradient-to-br from-blue-800 to-orange-500 shadow-xl">
-                                        <Award className="h-11 w-11 text-white" strokeWidth={2} />
+                                {/* Signatures */}
+                                <div className="mx-auto mt-10 max-w-2xl border-t-2 border-slate-400 pt-8">
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div className="flex flex-col items-center">
+                                            <p className="font-serif text-xl italic font-semibold text-slate-950 sm:text-2xl">John Smith</p>
+                                            <div className="mt-2 w-full max-w-[180px] border-t-2 border-slate-900 pt-1">
+                                                <p className="text-sm font-bold text-slate-900">Training Director</p>
+                                            </div>
+                                            <p className="text-xs font-medium text-slate-700 sm:text-sm">Learning &amp; Development</p>
+                                        </div>
+
+                                        <div className="flex flex-col items-center">
+                                            <p className="font-serif text-xl italic font-semibold text-slate-950 sm:text-2xl">{enrollment?.user?.usr_name}</p>
+                                            <div className="mt-2 w-full max-w-[180px] border-t-2 border-slate-900 pt-1">
+                                                <p className="text-sm font-bold text-slate-900">Learner</p>
+                                            </div>
+                                            <p className="text-xs font-medium text-slate-700 sm:text-sm">{enrollment?.user?.usr_company}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Seal */}
+                                    <div className="mt-6 flex justify-center">
+                                        <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-orange-300 bg-gradient-to-br from-blue-800 to-orange-500 shadow-xl ring-4 ring-orange-200/60 ring-offset-2 ring-offset-white">
+                                            <Award className="h-11 w-11 text-white" strokeWidth={2} />
+                                        </div>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
 

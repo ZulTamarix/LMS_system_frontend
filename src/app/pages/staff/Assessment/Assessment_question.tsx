@@ -3,6 +3,7 @@ import { useBlocker, useLocation, useNavigate } from "react-router";
 import { Assessment_type } from "../../../interfaces/assessment";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, Clock, CheckCircle2, ShieldCheck, Leaf, XCircle } from "lucide-react";
 import api from "../../../api/axios";
+import Alert from "../../../components/ui_2nd/Alert";
 
 
 // #region 0) --> config
@@ -71,6 +72,7 @@ export default function Assessment_question() {
         const [secondsLeft, setSecondsLeft] = useState(totalSeconds);
         const [attempt, setAttempt] = useState(MAX_ATTEMPTS - attemptsLeftFromDb + 1); // 1-based
         const [isLoading, setIsLoading] = useState(false)
+        const [isAlert, setIs_alert] = useState(false);
         const [result, setResult] = useState<{
             correct: number;
             score: number;
@@ -144,8 +146,6 @@ export default function Assessment_question() {
 
         const handleUpdate_score = async (type: 'pass' | 'retry') => {
             
-            console.log('type = ',type)
-
             // loading
             setIsLoading(true);
 
@@ -268,18 +268,39 @@ export default function Assessment_question() {
         }
         if (noAttemptsLeft) {
             return (
-                <div className="min-h-screen bg-gray-50 p-4 md:p-0">
-                    <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
-                        <XCircle size={48} className="mx-auto text-red-500" />
-                        <h2 className="mt-3 text-xl font-bold">No attempts left</h2>
-                        <p className="mt-1 text-gray-600">
-                            You have used all {MAX_ATTEMPTS} attempts for this assessment.
-                        </p>
-                        <button onClick={() => navigate(-1)} className="cursor-pointer mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">
-                            Back to course
-                        </button>
+                <>
+                    <div className="min-h-screen bg-gray-50 p-4 md:p-0">
+                        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
+                            <XCircle size={48} className="mx-auto text-red-500" />
+                            <h2 className="mt-3 text-xl font-bold">No attempts left</h2>
+                            <p className="mt-1 text-gray-600">
+                                You have used all {MAX_ATTEMPTS} attempts for this assessment.
+                            </p>
+                            
+                            <div className="mt-6 flex flex-wrap justify-center gap-3">
+                                <button onClick={() => navigate(-1)} className="cursor-pointer rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary">
+                                    Back to course
+                                </button>
+                                <button onClick={() => setIs_alert(true)} disabled={isLoading} className="cursor-pointer rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                                    Retake assessment
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
+
+                    {/* Retake assessment */}
+                    <Alert
+                        open={isAlert}
+                        title="Retake assessment?"
+                        description="By proceeding, you agree to pay the assessment fee to retake this assessment."
+                        isLoading={isLoading}
+                        confirmLabel="Proceed to Payment"
+                        onCancel={() => setIs_alert(false)}
+                        onConfirm={() => {
+                            // Handle payment
+                        }}
+                    />
+                </>
             );
         }
 

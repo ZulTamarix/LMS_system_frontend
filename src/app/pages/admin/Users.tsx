@@ -17,368 +17,368 @@ import api from "../../api/axios";
 
 export default function Users() {
 
-  // #region 1) -> useState
+    // #region 1) -> useState
 
-    // searchbar
-    const [searchDatabase, setSearchDatabase] = useState('')
-    // detect error
-    const [isAlert, setIs_alert] = useState(false);
-    // spinner
-    const [spinner, setSpinner] = useState(false)
-    // loading
-    const [isLoading, setIsLoading] = useState(false)
-    // crud
-    const [crud, setCrud] = useState<'create'|'edit'|'view'>('create')
-    // form
-    const [formUser, setForm_user] = useState(false)
-    const [user, setUser] = useState<User_type>({
-      id: 0,
-      usr_role: 'user',
-      usr_name: '',
-      usr_phoneNo: '',
-      usr_email: '',
-      usr_company: '',
-      usr_username: '',
-      usr_password: '',
-      usr_status: 'active',
-    });
-
-
-  // #endregion
-
-
-  // #region 2) --> useEffect
-      // reset fieldname everytime form_user closed
-      useEffect(() => {
-          if(!formUser) {
-              setUser ({
-                id: 0,
-                usr_role: 'user',
-                usr_name: '',
-                usr_phoneNo: '',
-                usr_email: '',
-                usr_company: '',
-                usr_username: '',
-                usr_password: '',
-                usr_status: 'active',
-              })
-          }
-      }, [formUser])
-  //#endregion
-
-
-  // #region 3) -> method
-
-    // READ user
-    useEffect(() => {
-        fetchData_user()
-    }, [])
-
-    // CREATE user
-    const handleCreate_user = async () => {
-
+        // searchbar
+        const [searchDatabase, setSearchDatabase] = useState('')
+        // detect error
+        const [isAlert, setIs_alert] = useState(false);
+        // spinner
+        const [spinner, setSpinner] = useState(false)
         // loading
-        setIsLoading(true)
+        const [isLoading, setIsLoading] = useState(false)
+        // crud
+        const [crud, setCrud] = useState<'create'|'edit'|'view'>('create')
+        // form
+        const [formUser, setForm_user] = useState(false)
+        const [user, setUser] = useState<User_type>({
+        id: 0,
+        usr_role: 'user',
+        usr_name: '',
+        usr_phoneNo: '',
+        usr_email: '',
+        usr_company: '',
+        usr_username: '',
+        usr_password: '',
+        usr_status: 'active',
+        });
 
-        // CREATE data
-        try {
-            await api.post(`/user`, user);
 
+    // #endregion
+
+
+    // #region 2) --> useEffect
+        // reset fieldname everytime form_user closed
+        useEffect(() => {
+            if(!formUser) {
+                setUser ({
+                    id: 0,
+                    usr_role: 'user',
+                    usr_name: '',
+                    usr_phoneNo: '',
+                    usr_email: '',
+                    usr_company: '',
+                    usr_username: '',
+                    usr_password: '',
+                    usr_status: 'active',
+                })
+            }
+        }, [formUser])
+    //#endregion
+
+
+    // #region 3) --> method
+
+        // READ user
+        useEffect(() => {
             fetchData_user()
-            setForm_user(false)
+        }, [])
+
+        // CREATE user
+        const handleCreate_user = async () => {
+
+            // loading
+            setIsLoading(true)
+
+            // CREATE data
+            try {
+                await api.post(`/user`, user);
+
+                fetchData_user()
+                setForm_user(false)
+            }
+            catch(error) {
+                console.error('Error:', error); // use only to remove warning on vscode
+                // console.error('Response status:', error.response?.data);
+            }
+            finally {
+                setIsLoading(false)
+            }
         }
-        catch(error) {
-            console.error('Error:', error); // use only to remove warning on vscode
-            // console.error('Response status:', error.response?.data);
+
+        // UPDATE user
+        const handleUpdate_user = async () => {
+
+            // loading
+            setIsLoading(true)
+
+            // UPDATE data
+            try {
+                await api.put(`/user/${user.id}`, user);
+                fetchData_user()
+                setForm_user(false)
+            }
+            catch(error) {
+                console.error('Error:', error); // use only to remove warning on vscode
+                // console.error('Response status:', error.response?.data);
+            }
+            finally {
+                setIsLoading(false)
+            }
         }
-        finally {
-            setIsLoading(false)
+
+        // DELETE user
+        const handleDelete_user = async () => {
+            
+            setIsLoading(true)
+
+            // DELETE data
+            try {
+                await  api.delete(`/user/${user.id}`)
+
+                fetchData_user()
+                setForm_user(false)
+                setIs_alert(false)
+            }
+            catch(error) {
+                console.error('Error:', error); // use only to remove warning on vscode
+                // console.error('Response status:', error.response?.data);
+            }
+            finally {
+                setIsLoading(false)
+            }
         }
-    }
 
-    // UPDATE user
-    const handleUpdate_user = async () => {
-
-        // loading
-        setIsLoading(true)
-
-        // UPDATE data
-        try {
-            await api.put(`/user/${user.id}`, user);
-            fetchData_user()
-            setForm_user(false)
-        }
-        catch(error) {
-            console.error('Error:', error); // use only to remove warning on vscode
-            // console.error('Response status:', error.response?.data);
-        }
-        finally {
-            setIsLoading(false)
-        }
-    }
-
-    // DELETE user
-    const handleDelete_user = async () => {
-        
-        setIsLoading(true)
-
-        // DELETE data
-        try {
-            await  api.delete(`/user/${user.id}`)
-
-            fetchData_user()
-            setForm_user(false)
-            setIs_alert(false)
-        }
-        catch(error) {
-            console.error('Error:', error); // use only to remove warning on vscode
-            // console.error('Response status:', error.response?.data);
-        }
-        finally {
-            setIsLoading(false)
-        }
-    }
-
-  // #endregion
+    // #endregion
 
 
-  // #region 4) --> database
+    // #region 4) --> database
 
-      // fetch user
-      const [databaseUser, setDatabase_user] = useState<User_type[]>([])
-      const fetchData_user = useCallback(() => {
-          
-          // loading
-          setSpinner(true)
+        // fetch user
+        const [databaseUser, setDatabase_user] = useState<User_type[]>([])
+        const fetchData_user = useCallback(() => {
+            
+            // loading
+            setSpinner(true)
 
-          api.get(`/user`)
-          .then((response) => {
-              // console.log('response  = ',response.data.data)
-              setDatabase_user(response.data.data);
-          })
-          .catch((error) => {
-              console.error('Error fetching:', error);
-          })
-          .finally(() => {
-              setSpinner(false)
-          })
-      }, []);
+            api.get(`/user`)
+            .then((response) => {
+                // console.log('response  = ',response.data.data)
+                setDatabase_user(response.data.data);
+            })
+            .catch((error) => {
+                console.error('Error fetching:', error);
+            })
+            .finally(() => {
+                setSpinner(false)
+            })
+        }, []);
 
-      // tableTitle
-      const tableTitle_user: Column<User_type>[] = [
-          {
-              key: "1",
-              header: "Name",
-              render: (row) => 
-                <span>{row.usr_name}</span>
-          },
-          {
-              key: "2",
-              header: "Phone number",
-              render: (row) => 
-                <span>{row.usr_phoneNo}</span>
-          },
-          {
-              key: "3",
-              header: "Email",
-              render: (row) => 
-                <span>{row.usr_email}</span>
-          },
-          {
-              key: "4",
-              header: "Company",
-              render: (row) => 
-                <span>{row.usr_company}</span>
-          },
-          {
-              key: "5",
-              header: "Status",
-              render: (row) => (
-                <>
-                    {row.usr_status == 'active' ? (
-                        <span className="py-1 px-2 rounded-full bg-green-100 text-green-600">Active</span>
-                    ) : (
-                        <span className="py-1 px-2 rounded-full bg-slate-100 text-slate-600">Inactive</span>
-                    )} 
-                </>
-              )
-          },
-          
-          {
-              key: "",
-              header: "Action",
-              align: "center",
-              render: (row) => (
-                <div className="flex gap-3">
-                    <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
-                        Edit
-                    </button>
-                    
-                    <button onClick={() => { setUser(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
-                        Delete
-                    </button>
+        // tableTitle
+        const tableTitle_user: Column<User_type>[] = [
+            {
+                key: "1",
+                header: "Name",
+                render: (row) => 
+                    <span>{row.usr_name}</span>
+            },
+            {
+                key: "2",
+                header: "Phone number",
+                render: (row) => 
+                    <span>{row.usr_phoneNo}</span>
+            },
+            {
+                key: "3",
+                header: "Email",
+                render: (row) => 
+                    <span>{row.usr_email}</span>
+            },
+            {
+                key: "4",
+                header: "Company",
+                render: (row) => 
+                    <span>{row.usr_company}</span>
+            },
+            {
+                key: "5",
+                header: "Status",
+                render: (row) => (
+                    <>
+                        {row.usr_status == 'active' ? (
+                            <span className="py-1 px-2 rounded-full bg-green-100 text-green-600">Active</span>
+                        ) : (
+                            <span className="py-1 px-2 rounded-full bg-slate-100 text-slate-600">Inactive</span>
+                        )} 
+                    </>
+                )
+            },
+            
+            {
+                key: "",
+                header: "Action",
+                align: "center",
+                render: (row) => (
+                    <div className="flex gap-3">
+                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            Edit
+                        </button>
+                        
+                        <button onClick={() => { setUser(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            Delete
+                        </button>
+                    </div>
+                )
+            },
+        ];
+
+    //#endregion
+
+
+    //#region 5) --> searchbar
+        const filteredUser = databaseUser.filter((data) => {
+            const search = searchDatabase.toLowerCase().trim()
+
+            return (
+                data.usr_name?.toLowerCase().includes(search) ||
+                data.usr_phoneNo?.toLowerCase().includes(search) ||
+                data.usr_email?.toLowerCase().includes(search) ||
+                data.usr_company?.toLowerCase().includes(search) ||
+                data.usr_status?.toLowerCase().includes(search)
+            )
+        })
+    //#endregion
+
+
+    return (
+        <div className="space-y-4 md:space-y-6">
+
+            {/* Title */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                <h1 className="text-xl md:text-2xl font-semibold text-gray-900">Users</h1>
+                <p className="text-xs md:text-sm text-gray-500 mt-1">Manage employee accounts and permissions</p>
                 </div>
-              )
-          },
-      ];
+                <button onClick={()=> {setForm_user(true); setCrud('create')}} className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]">
+                <Plus className="w-4 h-4" />
+                Add User
+                </button>
+            </div>
 
-  //#endregion
+            <SplitPanel
+                content_1={
+                    <>
+                    {/* Searchbar */}
+                    <Grid>
+                        <Searchbar value={searchDatabase} onChange={(e: any) => setSearchDatabase(e.target.value)} placeholder="Search by name, phone number, ...."/>
+                    </Grid>
+                    </>
+                }
+                content_2={
+                    <>
+                    {/* Table */}
+                    <Grid>
+                        <Table fieldName={tableTitle_user} data={filteredUser} loading={spinner} />
+                    </Grid>
+                    </>
+                }
+            />
 
+            {/* Form */}
+            <Form title={crud=='create'? 'Add User':'Edit User'} isOpen={formUser} onClose={() => setForm_user(false)} width="max-w-lg"
+                
+                footer={
+                    <>
+                        <Button
+                            label="Cancel"
+                            className="w-24"
+                            onClick={() => setForm_user(false)}
+                            disabled={isLoading}
+                        />
 
-  //#region 5) --> searchbar
-      const filteredUser = databaseUser.filter((data) => {
-          const search = searchDatabase.toLowerCase().trim()
+                        {crud == 'create' ? (
+                            <Button
+                                label="Save"
+                                className="w-24"
+                                onClick={handleCreate_user}
+                                disabled={isLoading || Object.values(user).some(value => value === "")}
 
-          return (
-            data.usr_name?.toLowerCase().includes(search) ||
-            data.usr_phoneNo?.toLowerCase().includes(search) ||
-            data.usr_email?.toLowerCase().includes(search) ||
-            data.usr_company?.toLowerCase().includes(search) ||
-            data.usr_status?.toLowerCase().includes(search)
-          )
-      })
-  //#endregion
+                            />
+                        ) : (
+                            <Button
+                                label="Update"
+                                className="w-24"
+                                onClick={handleUpdate_user}
+                                disabled={isLoading || Object.values(user).some(value => value === "")}
 
+                            />
+                        )}
 
-  return (
-    <div className="space-y-4 md:space-y-6">
+                    </>
+                }
+            >
+                <div className="space-y-4">
+                    {/* for all role */}
+                    <Field
+                        label="Name"
+                        placeholder="Enter name"
+                        value={user.usr_name}
+                        onChange={(e) => setUser({ ...user, usr_name: e.target.value })}
+                    />
 
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-semibold text-gray-900">Users</h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-1">Manage employee accounts and permissions</p>
+                    <Field
+                        label="Phone Number"
+                        placeholder="Enter phone number"
+                        value={user.usr_phoneNo}
+                        onChange={(e) => setUser({ ...user, usr_phoneNo: e.target.value })}
+                    />
+
+                    <Field
+                        label="Email"
+                        placeholder="Enter email"
+                        value={user.usr_email}
+                        onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
+                    />
+
+                    <Field
+                        label="Company"
+                        placeholder="Enter company"
+                        value={user.usr_company}
+                        onChange={(e) => setUser({ ...user, usr_company: e.target.value })}
+                    />
+
+                    <Field
+                        label="Username"
+                        placeholder="Enter username"
+                        value={user.usr_username}
+                        onChange={(e) => setUser({ ...user, usr_username: e.target.value })}
+                    />
+
+                    <Field
+                        label="Password"
+                        placeholder="Enter password"
+                        value={user.usr_password}
+                        onChange={(e) => setUser({ ...user, usr_password: e.target.value })}
+                        type="password"
+                    />
+
+                    <Field
+                        label="Status"
+                        placeholder="Enter status"
+                        value={user.usr_status}
+                        onChange={(e) => setUser({ ...user, usr_status: e.target.value as 'active' | 'inactive' })}
+                        type="select"   
+                        options={[
+                            { label: 'Active', value: 'active' },
+                            { label: 'Inactive', value: 'inactive' },
+                        ]}
+                    />
+                </div>
+            </Form>
+            
+            {/* Delete user */}
+            <Alert
+                open={isAlert}
+                title="Delete this user?"
+                description="This action can't be undone."
+                isLoading={isLoading}
+                confirmLabel="Delete"
+                onCancel={() => setIs_alert(false)}
+                onConfirm={() => {
+                    // do your action here
+                    handleDelete_user()
+                }}
+            />
         </div>
-        <button onClick={()=> {setForm_user(true); setCrud('create')}} className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]">
-          <Plus className="w-4 h-4" />
-          Add User
-        </button>
-      </div>
-
-      <SplitPanel
-          content_1={
-            <>
-              {/* Searchbar */}
-              <Grid>
-                  <Searchbar value={searchDatabase} onChange={(e: any) => setSearchDatabase(e.target.value)} placeholder="Search by name, phone number, ...."/>
-              </Grid>
-            </>
-          }
-          content_2={
-            <>
-              {/* Table */}
-              <Grid>
-                  <Table fieldName={tableTitle_user} data={filteredUser} loading={spinner} />
-              </Grid>
-            </>
-          }
-      />
-
-      {/* Form */}
-      <Form title={crud=='create'? 'Add User':'Edit User'} isOpen={formUser} onClose={() => setForm_user(false)} width="max-w-lg"
-          
-          footer={
-              <>
-                  <Button
-                      label="Cancel"
-                      className="w-24"
-                      onClick={() => setForm_user(false)}
-                      disabled={isLoading}
-                  />
-
-                  {crud == 'create' ? (
-                      <Button
-                          label="Save"
-                          className="w-24"
-                          onClick={handleCreate_user}
-                          disabled={isLoading || Object.values(user).some(value => value === "")}
-
-                      />
-                  ) : (
-                      <Button
-                          label="Update"
-                          className="w-24"
-                          onClick={handleUpdate_user}
-                          disabled={isLoading || Object.values(user).some(value => value === "")}
-
-                      />
-                  )}
-
-              </>
-          }
-      >
-          <div className="space-y-4">
-              {/* for all role */}
-              <Field
-                  label="Name"
-                  placeholder="Enter name"
-                  value={user.usr_name}
-                  onChange={(e) => setUser({ ...user, usr_name: e.target.value })}
-              />
-
-              <Field
-                  label="Phone Number"
-                  placeholder="Enter phone number"
-                  value={user.usr_phoneNo}
-                  onChange={(e) => setUser({ ...user, usr_phoneNo: e.target.value })}
-              />
-
-              <Field
-                  label="Email"
-                  placeholder="Enter email"
-                  value={user.usr_email}
-                  onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
-              />
-
-              <Field
-                  label="Company"
-                  placeholder="Enter company"
-                  value={user.usr_company}
-                  onChange={(e) => setUser({ ...user, usr_company: e.target.value })}
-              />
-
-              <Field
-                  label="Username"
-                  placeholder="Enter username"
-                  value={user.usr_username}
-                  onChange={(e) => setUser({ ...user, usr_username: e.target.value })}
-              />
-
-              <Field
-                  label="Password"
-                  placeholder="Enter password"
-                  value={user.usr_password}
-                  onChange={(e) => setUser({ ...user, usr_password: e.target.value })}
-                  type="password"
-              />
-
-              <Field
-                  label="Status"
-                  placeholder="Enter status"
-                  value={user.usr_status}
-                  onChange={(e) => setUser({ ...user, usr_status: e.target.value as 'active' | 'inactive' })}
-                  type="select"   
-                  options={[
-                      { label: 'Active', value: 'active' },
-                      { label: 'Inactive', value: 'inactive' },
-                  ]}
-              />
-          </div>
-      </Form>
-      
-      {/* Delete user */}
-      <Alert
-          open={isAlert}
-          title="Delete this user?"
-          description="This action can't be undone."
-          isLoading={isLoading}
-          confirmLabel="Delete"
-          onCancel={() => setIs_alert(false)}
-          onConfirm={() => {
-              // do your action here
-              handleDelete_user()
-          }}
-      />
-    </div>
-  );
+    );
 }

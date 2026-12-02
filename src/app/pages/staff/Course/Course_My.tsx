@@ -24,7 +24,6 @@ export default function Course_My() {
 
     // #region 3) --> method
         const handleOpen_detail = (data: any) => {
-            console.log('data = ',data)
             navigate('/staff/courses/my/detail', {
                 state: {
                     course: data
@@ -52,7 +51,7 @@ export default function Course_My() {
               }
             })
             .then((response) => {
-                console.log('response  = ',response.data.data)
+                // console.log('response  = ',response.data.data)
                 setDatabase_course(response.data.data);
             })
             .catch((error) => {
@@ -81,18 +80,19 @@ export default function Course_My() {
                 renderAction={(data) => {
                     const progress = Math.min(100, Math.max(0, Number(data.enrollment?.erl_progress) || 0));
                     const isCompleted = data.enrollment?.erl_status == "phase_3";
+                    const isFree = data.crs_isPaid == 0;
 
                     return (
                         <>
                             {/* Completion */}
-                            <div className="mb-4">
+                            <div className="--5 mb-4">
                                 <div className="mb-2 flex items-center justify-between text-sm">
                                     <span className="font-medium text-slate-700">
                                         {isCompleted ? "Course completed" : "Your progress"}
                                     </span>
                                     <span
                                         className={`text-base font-bold ${
-                                            isCompleted ? "text-emerald-700" : "text-blue-900"
+                                            isFree ? "text-emerald-700" : "text-orange-600"
                                         }`}
                                     >
                                         {progress}%
@@ -110,7 +110,7 @@ export default function Course_My() {
                                 >
                                     <div
                                         className={`h-3 rounded-full transition-all duration-500 ${
-                                            isCompleted ? "bg-emerald-600" : "bg-blue-900"
+                                            isFree ? "bg-emerald-600" : "bg-orange-600"
                                         }`}
                                         style={{ width: `${progress}%` }}
                                     />
@@ -124,9 +124,9 @@ export default function Course_My() {
                                 className={`flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
                                     data.enrollment?.erl_status === 'pending'
                                         ? "bg-amber-100 text-amber-800"
-                                        : isCompleted
-                                            ? " cursor-pointer border-2 border-emerald-700 bg-white text-emerald-800 hover:bg-emerald-50 focus-visible:ring-emerald-600"
-                                            : " cursor-pointer bg-blue-900 text-white hover:bg-blue-950 focus-visible:ring-blue-900"
+                                        : isFree
+                                            ? "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600"
+                                            : "cursor-pointer bg-orange-600 text-white hover:bg-orange-700 focus-visible:ring-orange-600"
                                 }`}
                             >
                                 {data.enrollment?.erl_status === 'pending' ? (

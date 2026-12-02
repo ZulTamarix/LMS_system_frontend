@@ -12,6 +12,8 @@ import SplitPanel from "../../../components/ui_2nd/SplitPanel";
 import PageHeader from "../../../components/ui_2nd/PageHeader";
 import ResultCount from "../../../components/ui_2nd/ResultCount";
 import DatabaseState from "../../../components/ui_2nd/DatabaseState";
+import CardBase from "../../../components/ui_2nd/Card_base";
+import CardInfo from "../../../components/ui_2nd/Card_info";
 
 
 // #region --> config
@@ -110,66 +112,41 @@ export default function Certificate() {
 
                         {/* Certificate cards */}
                         {!spinner && filteredEnrollment.length > 0 && (
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                                {filteredEnrollment.map((row) => (
-                                    <article key={row.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                                        {/* Top band */}
-                                        <div className="bg-amber-600 px-5 py-2.5 text-center text-base font-bold tracking-wide text-white">
-                                            Certificate of Completion
+                            <CardBase
+                                columns={3}
+                                items={filteredEnrollment.map((row) => ({
+                                    id: row.id,
+                                    header: "Certificate of Completion",
+                                    headerColor: "bg-yellow-600",
+                                    icon: <Award size={28} strokeWidth={1.75} />,
+                                    iconColor: "bg-yellow-100 text-yellow-700",
+                                    title: row.course?.crs_title,
+                                    subtitle: row.course?.crs_category,
+
+                                    content: (
+                                        <div className="mt-5 grid grid-cols-2 gap-3">
+                                            <CardInfo
+                                                icon={CalendarDays}
+                                                label="Completed"
+                                                data={formatDate(row.certificate?.crt_date_completed)}
+                                            />
+
+                                            <CardInfo
+                                                icon={Hash}
+                                                label="Certificate ID"
+                                                data={row.certificate?.crt_no ?? "-"}
+                                            />
                                         </div>
+                                    ),
 
-                                        <div className="flex flex-1 flex-col p-5">
-
-                                            {/* Illustration + course */}
-                                            <div className="flex items-center gap-4">
-                                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                                                    <Award size={28} strokeWidth={1.75} />
-                                                </div>
-
-                                                <div className="min-w-0 flex-1">
-                                                    <h3 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900">
-                                                        {row.course?.crs_title}
-                                                    </h3>
-                                                    {row.course?.crs_category && (
-                                                        <p className="mt-1 truncate text-sm text-slate-700">{row.course.crs_category}</p>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            {/* Completed + ID */}
-                                            <div className="mt-5 grid grid-cols-2 gap-3">
-                                                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                                                    <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                                        <CalendarDays size={14} className="text-slate-500" />
-                                                        Completed
-                                                    </div>
-                                                    <p className="mt-1 truncate text-base font-bold tabular-nums text-slate-900">
-                                                        {formatDate(row.certificate?.crt_date_completed)}
-                                                    </p>
-                                                </div>
-
-                                                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                                                    <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                                                        <Hash size={14} className="text-slate-500" />
-                                                        Certificate ID
-                                                    </div>
-                                                    <p className="mt-1 truncate text-base font-bold tabular-nums text-slate-900">
-                                                        {row.certificate?.crt_no}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            {/* Action */}
-                                            <div className="mt-auto pt-5">
-                                                <button onClick={() => handleOpen_detail(row)} className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-base font-semibold text-white transition-colors hover:bg-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2">
-                                                    View certificate
-                                                    <ChevronRight size={18} className="transition group-hover:translate-x-1" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
+                                    action: (
+                                        <button onClick={() => handleOpen_detail(row)} className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-yellow-600 px-4 py-2.5 text-base font-semibold text-white transition-colors hover:bg-yellow-700">
+                                            View certificate
+                                            <ChevronRight size={18} className="transition group-hover:translate-x-1" />
+                                        </button>
+                                    ),
+                                }))}
+                            />
                         )}
 
                     </Grid>

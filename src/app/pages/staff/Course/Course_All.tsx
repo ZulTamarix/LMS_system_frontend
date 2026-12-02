@@ -83,7 +83,7 @@ export default function Course_All() {
               }
             })
             .then((response) => {
-                console.log('response  = ',response.data.data)
+                // console.log('response  = ',response.data.data)
                 setDatabase_course(response.data.data);
             })
             .catch((error) => {
@@ -332,27 +332,32 @@ export default function Course_All() {
                           onClick={() => setIs_alert(true)}
                           disabled={!isActive || course?.isEnrolled}
                           className={`cursor-pointer group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl px-4 py-4 text-sm font-bold text-white shadow-lg shadow-gray-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:cursor-not-allowed disabled:text-gray-200 disabled:shadow-none ${
-                              course?.isEnrolled
-                                  ? 'bg-gray-400'
-                                  : isPaid
-                                      ? 'bg-orange-600'
-                                      : 'bg-teal-600'
+                              !isActive
+                                ? 'bg-gray-400'
+                                : course?.isEnrolled
+                                    ? 'bg-gray-400'
+                                    : isPaid
+                                        ? 'bg-orange-600'
+                                        : 'bg-teal-600'
                           }`}
                       >
                           {/* shine sweep */}
                           <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full group-disabled:hidden" />
 
                           {/* label */}
-                          <span className="relative">
-                              {course?.isEnrolled
-                                  ? "Already Enrolled"
-                                  : isPaid
-                                      ? "Enroll now"
-                                      : "Enroll for free"}
+                          <span className="relative text-white">
+                              { 
+                              !isActive
+                                ? 'Currently unavailable'
+                                : course?.isEnrolled
+                                    ? "Already Enrolled"
+                                    : isPaid
+                                        ? "Enroll now"
+                                        : "Enroll for free"}
                           </span>
 
                           {/* icon */}
-                          {!course?.isEnrolled && (
+                          {(!course?.isEnrolled && isActive) && (
                               <ArrowRight className={`relative h-4 w-4 transition-transform ${isActive ? 'group-hover:translate-x-1' : ''}`} />
                           )}
                       </button>

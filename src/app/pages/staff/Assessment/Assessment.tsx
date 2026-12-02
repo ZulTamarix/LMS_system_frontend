@@ -9,6 +9,8 @@ import Searchbar from '../../../components/ui_2nd/Searchbar';
 import { User_type } from '../../../interfaces/user';
 import PageHeader from '../../../components/ui_2nd/PageHeader';
 import DatabaseState from '../../../components/ui_2nd/DatabaseState';
+import CardBase from '../../../components/ui_2nd/Card_base';
+import CardInfo from '../../../components/ui_2nd/Card_info';
 
 // #region --> Stat
     /* ---------- stat tile (inside each assessment card) ---------- */
@@ -159,152 +161,82 @@ export default function Dashboard() {
                             searchDescription="Try a different title, course or status"
                         />
 
-                        {/* Course groups */}
-                        {!spinner && (
-                            <div className="space-y-8">
-                                {groupedAssessment.map(([courseTitle, items], index) => {
-                                    const openCount = items.filter((i) => i.asm_status === 'active').length;
+                        {/* Assessment groups */}
+                        {!spinner && filteredAssessment.length > 0 && (
+                            <CardBase
+                                columns={2}
+                                items={filteredAssessment.map((row) => {
 
-                                    return (
-                                        <section key={courseTitle} aria-labelledby={`course-${index}`}>
+                                    const isActive = row.asm_status === 'active';
+                                    const attempt = Number(row.score?.scr_attempt);
+                                    const isPassed = row.score?.scr_status === 'passed';
+                                    const noQuestions = row.questions?.length == 0;
+                                    const canStart = isActive && !isPassed && attempt !== 0 && !noQuestions;
 
-                                            {/* Course heading */}
-                                            <div className="mb-3 flex items-center gap-3 border-b border-slate-400 pb-3">
-                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
-                                                    <BookOpen size={20} />
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <h2 id={`course-${index}`} className="truncate text-base font-semibold text-slate-900 sm:text-lg">
-                                                        {courseTitle}
-                                                    </h2>
-                                                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700">
-                                                            <Layers size={12} className="text-slate-500" />
-                                                            <span className="font-bold text-slate-900 tabular-nums">{items.length}</span>
-                                                            {items.length === 1 ? 'assessment' : 'assessments'}
-                                                        </span>
+                                    return {
+                                        id: row.id,
+                                        header: row.course?.crs_title,
+                                        headerColor: canStart? 'bg-blue-800' : isPassed? 'bg-emerald-600' : attempt==0? 'bg-rose-500' : 'bg-slate-500',
+                                        icon: <BookOpen size={28} strokeWidth={1.75} />,
+                                        iconColor: canStart? 'bg-blue-100 text-blue-700' : isPassed? 'bg-emerald-100 text-emerald-700' : attempt==0? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700',
 
-                                                        <span
-                                                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs ${
-                                                                openCount > 0
-                                                                    ? 'bg-emerald-50 text-emerald-800'
-                                                                    : 'bg-slate-100 text-slate-600'
-                                                            }`}
-                                                        >
-                                                            <span
-                                                                className={`h-1.5 w-1.5 rounded-full ${
-                                                                    openCount > 0 ? 'bg-emerald-600' : 'bg-slate-400'
-                                                                }`}
-                                                            />
-                                                            <span className="font-bold tabular-nums">{openCount}</span>
-                                                            open
-                                                        </span>
-                                                    </div>
-                                                </div>
+                                        title: row.asm_title,
+                                        subtitleLabel: row.score?.scr_status,
+
+                                        content: (
+                                            <div className="mt-5 grid grid-cols-3 gap-3">
+                                                
+                                                <CardInfo
+                                                    icon={Clock}
+                                                    label="Questions"
+                                                    data={row.asm_question_total}
+                                                />
+                                                <CardInfo
+                                                    icon={Clock}
+                                                    label="Time"
+                                                    data={row.asm_timeLimit}
+                                                    
+                                                />
+                                                <CardInfo
+                                                    icon={RotateCcw}
+                                                    label="Attempt"
+                                                    data={row.score?.scr_attempt || 0}
+                                                    
+                                                />
+
                                             </div>
+                                        ),
 
-                                            {/* Assessment cards */}
-                                            <ul className="grid gap-4 sm:grid-cols-2">
-                                                {items.map((item) => {
-                                                    const isActive = item.asm_status === 'active';
-                                                    const attempt = Number(item.score?.scr_attempt);
-                                                    const isPassed = item.score?.scr_status === 'passed';
-                                                    const noQuestions = item.questions?.length == 0;
-                                                    const canStart = isActive && !isPassed && attempt !== 0 && !noQuestions;
+                                        action: (
+                                            <>
+                                                <div className="mt-auto pt-4">
+                                                    <button
+                                                        onClick={() => handleOpen_assessment(row)}
+                                                        className={` text-white inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                                                            canStart
+                                                                ? 'cursor-pointer bg-blue-800 hover:opacity-90'
+                                                                : isPassed
+                                                                    ? 'cursor-pointer bg-emerald-600'
+                                                                    : attempt === 0
+                                                                        ? 'cursor-pointer bg-rose-500'
+                                                                        : 'cursor-not-allowed bg-slate-500'
+                                                                    
+                                                                    
+                                                        }`}
+                                                    >
+                                                        {isPassed && <CheckCircle2 size={16} />}
+                                                        {attempt === 0   ? 'Failed'
+                                                        : isPassed       ? 'Already passed'
+                                                        : isActive       ? 'Start assessment'
+                                                        :                  'Not available'}
+                                                    </button>
+                                                </div>
+                                            </>
+                                        ),
+                                    }
 
-                                                    return (
-                                                        <li
-                                                            key={item.id}
-                                                            className={`flex flex-col rounded-xl border border-t-[3px] bg-white p-4 shadow-sm transition-shadow ${
-                                                                isPassed
-                                                                    ? 'border-slate-300 border-t-emerald-600'
-                                                                    : isActive
-                                                                        ? 'border-slate-300 border-t-blue-700 hover:shadow-md'
-                                                                        : 'border-slate-300 border-t-slate-300 bg-slate-50'
-                                                            }`}
-                                                        >
-                                                            {/* Title + status */}
-                                                            <div className="flex items-start justify-between gap-3">
-                                                                <h3 className={`text-base font-semibold leading-snug ${isActive ? 'text-slate-900' : 'text-slate-600'}`}>
-                                                                    {item.asm_title}
-                                                                </h3>
-                                                                {isPassed ? (
-                                                                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-300">
-                                                                        <CheckCircle2 size={13} />
-                                                                        Passed
-                                                                    </span>
-                                                                ) : isActive ? (
-                                                                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                                                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                                                                        Open
-                                                                    </span>
-                                                                ) : (
-                                                                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                                                                        <Lock size={11} />
-                                                                        Closed
-                                                                    </span>
-                                                                )}
-                                                            </div>
-
-                                                            {/* Stats */}
-                                                            <div className="mt-4 grid grid-cols-3 gap-2.5">
-                                                                <Stat
-                                                                    muted={!isActive}
-                                                                    icon={<MessageCircleQuestion size={14} />}
-                                                                    value={Number(item.asm_question_total)}
-                                                                    label="Questions"
-                                                                />
-                                                                <Stat
-                                                                    muted={!isActive}
-                                                                    icon={<Clock size={14} />}
-                                                                    value={Number(item.asm_timeLimit)}
-                                                                    unit="min"
-                                                                    label="Time"
-                                                                />
-                                                                <Stat
-                                                                    muted={!isActive}
-                                                                    icon={<RotateCcw size={14} />}
-                                                                    value={attempt}
-                                                                    label="Attempt"
-                                                                />
-                                                                {/* <Stat
-                                                                    muted={!isActive}
-                                                                    icon={<Star size={14} />}
-                                                                    value={Number(item.asm_score)}
-                                                                    unit="pts"
-                                                                    label="Score"
-                                                                /> */}
-                                                            </div>
-
-                                                            {/* Action */}
-                                                            <div className="mt-auto pt-4">
-                                                                <button
-                                                                    onClick={() => handleOpen_assessment(item)}
-                                                                    disabled={!canStart}
-                                                                    className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                                                                        canStart
-                                                                            ? 'cursor-pointer bg-primary text-white hover:opacity-90'
-                                                                            : isPassed
-                                                                                ? 'cursor-not-allowed border border-emerald-600 bg-emerald-50 text-emerald-800'
-                                                                                : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-500'
-                                                                    }`}
-                                                                >
-                                                                    {isPassed && <CheckCircle2 size={16} />}
-                                                                    {attempt === 0   ? 'Already attempted'
-                                                                    : isPassed       ? 'Already passed'
-                                                                    : isActive       ? 'Start assessment'
-                                                                    :                  'Not available'}
-                                                                </button>
-                                                            </div>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-
-                                        </section>
-                                    );
                                 })}
-                            </div>
+                            />
                         )}
 
                     </Grid>
