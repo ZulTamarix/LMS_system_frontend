@@ -1,29 +1,9 @@
 import { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router";
-import {
-  LayoutDashboard,
-  Users,
-  BookOpen,
-  Award,
-  FileText,
-  Building2,
-  Settings,
-  Menu,
-  X,
-  User,
-  LogOut,
-  Search,
-  GraduationCap,
-  UserCheck,
-  IdCard,
-  NotebookText,
-  CreditCard,
-  ChevronRight,
-  ChevronDown,
-} from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, Award, FileText, Building2, Settings, Menu, X, User, LogOut, Search, GraduationCap, UserCheck, IdCard, NotebookText, CreditCard, ChevronRight, ChevronDown } from "lucide-react";
+
 import exibyteLogo from "figma:asset/a4cfe9bd1927990d0a64f23cf7f0aeef602f8fa0.png";
 import api from "../api/axios";
-
 
 export default function StaffLayout() {
   const navigate = useNavigate();
@@ -57,8 +37,8 @@ export default function StaffLayout() {
     },
     { path: "/staff/assessments", label: "Assessments", icon: NotebookText },
     { path: "/staff/certificates", label: "Certificates", icon: Award },
+    { path: "/staff/payments", label: "Payments", icon: CreditCard },
     { path: "/staff/reports", label: "Reports", icon: FileText },
-    { path: "/staff/entities", label: "Payments", icon: CreditCard },
     { path: "/staff/settings", label: "Settings", icon: Settings },
   ];
 

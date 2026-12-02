@@ -32,6 +32,7 @@ export default function Course_All() {
 
 
     // #region 3) --> method
+
       const handleCreate_enroll = async () => {
 
         // loading
@@ -43,6 +44,8 @@ export default function Course_All() {
               {
                 erl_usr_id: user?.id,
                 erl_crs_id: course?.id,
+
+                version: course?.crs_isPaid == 1 ? 'paid' : 'free',
               }
             );
 
@@ -122,6 +125,7 @@ export default function Course_All() {
               spinner={spinner}
               renderAction={(data) => {
                   const isFree = data.crs_isPaid == 0;
+                  const isInactive = data.crs_status === "inactive";
 
                   return (
                       <div className="space-y-3">
@@ -140,24 +144,27 @@ export default function Course_All() {
                           )}
 
                           {/* Button */}
-                          <button
+                              <button
                               onClick={() => {
                                   setCourse(data);
                                   setForm_detail(true);
                               }}
-                              className={`w-full cursor-pointer rounded-lg px-3 py-2 text-base font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                                  isFree
-                                      ? "bg-emerald-700 hover:bg-emerald-800 focus-visible:ring-emerald-600"
-                                      : "bg-orange-600 hover:bg-orange-700 focus-visible:ring-orange-600"
+                              title={isInactive ? "This course is currently inactive" : undefined}
+                              className={`w-full cursor-pointer rounded-lg px-3 py-2 text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                                  isInactive
+                                      ? "border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 focus-visible:ring-slate-400"
+                                      : isFree
+                                          ? "bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600"
+                                          : "bg-orange-600 text-white hover:bg-orange-700 focus-visible:ring-orange-600"
                               }`}
                           >
                               View Details
                           </button>
 
                           {/* Meta */}
-                          <p className="border-t border-slate-400 pt-3 text-sm text-slate-600">
+                          {/* <p className="border-t border-slate-400 pt-3 text-sm text-slate-600">
                               {isFree ? "Free course" : "Premium course"} · Lifetime access
-                          </p>
+                          </p> */}
                       </div>
                   );
               }}

@@ -17,6 +17,7 @@ import {
   UserCheck,
   IdCard,
   NotebookText,
+  CreditCard,
 } from "lucide-react";
 import exibyteLogo from "figma:asset/a4cfe9bd1927990d0a64f23cf7f0aeef602f8fa0.png";
 import api from "../api/axios";
@@ -39,11 +40,9 @@ export default function AdminLayout() {
     { path: "/admin/users", label: "Users", icon: Users },
     { path: "/admin/courses", label: "Courses", icon: BookOpen },
     { path: "/admin/assessment", label: "Assessment", icon: NotebookText },
-    // { path: "/admin/role-assignment", label: "Role-Based Assignment", icon: UserCheck },
-    // { path: "/admin/training-passport", label: "Training Passport", icon: IdCard },
     // { path: "/admin/certifications", label: "Certifications", icon: Award },
+    { path: "/admin/payments", label: "Payments", icon: CreditCard },
     { path: "/admin/reports", label: "Reports", icon: FileText },
-    // { path: "/admin/entities", label: "Entities", icon: Building2 },
     { path: "/admin/settings", label: "Settings", icon: Settings },
   ];
 

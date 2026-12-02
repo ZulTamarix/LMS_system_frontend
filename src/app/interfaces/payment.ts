@@ -1,0 +1,11 @@
+export interface Payment_type {
+    id: number;
+    pym_erl_id: number;
+    pym_price: number;
+    pym_status: 'pending' | 'paid' | 'cancelled';
+    pym_reason: 'Course enrollment' | 'Assessment retake';
+    pym_payment_method: string;
+    pym_payment_no: string;
+    pym_payment_date: string;
+    pym_payment_time: string;
+}

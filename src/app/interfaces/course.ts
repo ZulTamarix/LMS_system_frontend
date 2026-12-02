@@ -15,7 +15,7 @@ export interface Course_type {
     crs_duration: number | "",
     crs_status: 'active' | 'inactive';
 
-    total_learner: number;
+    total_learner?: number;
 
     isEnrolled? : boolean;
     enrollment?: Enrollment_type;

@@ -8,6 +8,7 @@ import SplitPanel from '../../../components/ui_2nd/SplitPanel';
 import Searchbar from '../../../components/ui_2nd/Searchbar';
 import { User_type } from '../../../interfaces/user';
 import PageHeader from '../../../components/ui_2nd/PageHeader';
+import DatabaseState from '../../../components/ui_2nd/DatabaseState';
 
 // #region --> Stat
     /* ---------- stat tile (inside each assessment card) ---------- */
@@ -42,6 +43,8 @@ export default function Dashboard() {
         const [searchDatabase, setSearchDatabase] = useState('')
         // navigate
         const navigate = useNavigate();
+        // spinner
+        const [spinner, setSpinner] = useState(false)
         // user
         const [user, ] = useState<User_type | null>(() => {
             return JSON.parse(localStorage.getItem('user') || 'null');
@@ -67,10 +70,10 @@ export default function Dashboard() {
 
         //  fetch assessment
         const [databaseAssessment, setDatabase_assessment] = useState<Assessment_type[]>([]);
-        const [loading, setLoading] = useState(true);
-
         const fetchData_assessment = useCallback(() => {
-            setLoading(true);
+            
+            // loading
+            setSpinner(true)
 
             api.get(`/assessment`, {
                 params: {
@@ -85,7 +88,7 @@ export default function Dashboard() {
                 console.error('Error fetching:', error);
             })
             .finally(() => {
-                setLoading(false);
+                setSpinner(false)
             });
         }, [user?.id]);
 
@@ -145,45 +148,19 @@ export default function Dashboard() {
                 content_2={
                 <>
                     <Grid className='p-4'>
-
-                        {/* Loading */}
-                        {loading && (
-                            <div className="space-y-8" aria-busy="true" aria-label="Loading assessments">
-                                {[1, 2].map((i) => (
-                                    <div key={i} className="animate-pulse">
-                                        <div className="mb-4 flex items-center gap-3">
-                                            <div className="h-10 w-10 rounded-lg bg-slate-200" />
-                                            <div className="h-6 w-56 rounded bg-slate-200" />
-                                        </div>
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            {[1, 2].map((j) => (
-                                                <div key={j} className="h-72 rounded-xl border border-slate-200 bg-slate-50" />
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Empty */}
-                        {!loading && groupedAssessment.length === 0 && (
-                            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-                                    {searchDatabase ? <SearchX size={24} /> : <BookOpen size={24} />}
-                                </div>
-                                <p className="font-semibold text-slate-900">
-                                    {searchDatabase ? 'No matching assessments' : 'No assessments available'}
-                                </p>
-                                <p className="mt-1 text-sm text-slate-600">
-                                    {searchDatabase
-                                        ? 'Try a different title, course or status.'
-                                        : 'Assessments appear here when a course publishes one.'}
-                                </p>
-                            </div>
-                        )}
+                        
+                        {/* Database state */}
+                        <DatabaseState
+                            spinner={spinner}
+                            filteredDatabase={filteredAssessment}
+                            searchDatabase={searchDatabase}
+                            label="assessments"
+                            description="Assessments appear here when a course publishes one"
+                            searchDescription="Try a different title, course or status"
+                        />
 
                         {/* Course groups */}
-                        {!loading && (
+                        {!spinner && (
                             <div className="space-y-8">
                                 {groupedAssessment.map(([courseTitle, items], index) => {
                                     const openCount = items.filter((i) => i.asm_status === 'active').length;
