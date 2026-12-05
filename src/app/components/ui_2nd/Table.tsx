@@ -101,10 +101,10 @@ export function Table<T>({ fieldName, data, loading = false, skeletonRows = 6, e
 
       {/* Table */}
       <div className="relative border border-gray-400 rounded-2xl overflow-hidden overflow-x-auto scrollbar-hide shadow-sm" aria-busy={loading}>
-        <table className="w-full border-collapse bg-blue-50">
+        <table className="w-full border-collapse bg-primary">
         
         <thead>
-            <tr className="border-b border-gray-300">
+            <tr className="border-b border-gray-300 text-slate-200">
                 {expandable && <th className="w-12"></th>}
                 
                 <th className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-title text-center whitespace-nowrap">

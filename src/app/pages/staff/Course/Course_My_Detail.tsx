@@ -192,7 +192,6 @@ export default function Course_My() {
                 setIsLoading(false)
             }
         };
-
        
     //#endregion
 
@@ -450,10 +449,7 @@ export default function Course_My() {
                 <aside className="space-y-4">
                     {/* Progress ring (conic-gradient, no SVG needed) */}
                     <Card className={`text-center`}>
-                        <div
-                            className="mx-auto flex h-28 w-28 items-center justify-center rounded-full"
-                            style={{ background: `conic-gradient(#2563eb ${percent}%, #dbeafe 0)` }}
-                        >
+                        <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full" style={{ background: `conic-gradient(#2563eb ${percent}%, #dbeafe 0)` }}>
                             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-2xl font-bold">
                                 {percent}%
                             </div>
@@ -463,7 +459,7 @@ export default function Course_My() {
                         </p>
 
                         {isCompleted && (
-                            <button className="cursor-pointer mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600 py-2.5 text-sm font-semibold text-blue-700">
+                            <button onClick={() => navigate("/staff/certificates")} className="cursor-pointer mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600 py-2.5 text-sm font-semibold text-blue-700">
                                 <Award size={16} /> View Certificate
                             </button>
                         )}

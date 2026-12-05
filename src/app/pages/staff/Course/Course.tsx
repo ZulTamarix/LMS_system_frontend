@@ -23,11 +23,15 @@ interface Props {
             label: "Free",
             band: "bg-emerald-700",
             tile: "bg-emerald-100 text-emerald-800",
+            iconColor: "bg-emerald-100 text-emerald-700",
+            labelColor: "bg-emerald-100 text-emerald-800"
         },
         paid: {
             label: "Paid",
             band: "bg-orange-600",
             tile: "bg-orange-100 text-orange-700",
+            iconColor: "bg-orange-100 text-orange-700",
+            labelColor: "bg-orange-100 text-orange-800"
         },
     } as const;
 // #endregion
@@ -114,10 +118,11 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                                         header: type.label,
                                         headerColor: type.band,
                                         icon: <Leaf size={28} strokeWidth={1.75} />,
-                                        iconColor: "bg-orange-100 text-orange-700",
+                                        iconColor: type.iconColor,
                                         title: row.crs_title,
-                                        subtitleLabel: row.crs_code,
                                         subtitle: row.crs_category,
+                                        subtitleLabel: row.crs_code,
+                                        subtitleLabel_color: type.labelColor,
 
                                         content: (
                                             <div className="mt-5 grid grid-cols-2 gap-3">

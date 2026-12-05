@@ -128,7 +128,7 @@ export default function Course_All() {
                   const isInactive = data.crs_status === "inactive";
 
                   return (
-                      <div className="space-y-3">
+                      <div className="-mt-5 space-y-3">
                           {/* Enrolled badge, or price for paid courses */}
                           {data.isEnrolled ? (
                               <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">

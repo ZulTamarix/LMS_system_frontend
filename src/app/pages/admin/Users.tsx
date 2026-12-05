@@ -13,6 +13,7 @@ import SplitPanel from "../../components/ui_2nd/SplitPanel";
 import Alert from "../../components/ui_2nd/Alert";
 
 import api from "../../api/axios";
+import PageHeader from "../../components/ui_2nd/PageHeader";
 
 
 export default function Users() {
@@ -245,13 +246,15 @@ export default function Users() {
 
             {/* Title */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                <h1 className="text-xl md:text-2xl font-semibold text-gray-900">Users</h1>
-                <p className="text-xs md:text-sm text-gray-500 mt-1">Manage employee accounts and permissions</p>
+                               
+                {/* Page header */}
+                <div className="-mb-6">
+                    <PageHeader title="Users" description="Manage employee accounts and permissions"/>
                 </div>
-                <button onClick={()=> {setForm_user(true); setCrud('create')}} className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]">
-                <Plus className="w-4 h-4" />
-                Add User
+                
+                <button disabled={spinner} onClick={()=> {setForm_user(true); setCrud('create')}} className={`flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg ${spinner? 'cursor-not-allowed' : 'cursor-pointer hover:bg-[#1e293b]'}`}>
+                    <Plus className="w-4 h-4" />
+                    Add User
                 </button>
             </div>
 

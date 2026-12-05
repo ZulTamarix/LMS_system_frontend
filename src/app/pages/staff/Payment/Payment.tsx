@@ -25,6 +25,7 @@ import { Payment_type } from "../../../interfaces/payment";
             band: "bg-orange-600",
             tile: "bg-orange-100 text-orange-700",
             button: "bg-orange-600 hover:bg-orange-700 focus-visible:ring-orange-600",
+            labelColor: "bg-orange-100 text-orange-800"
         },
         "Assessment retake": {
             label: "Retake",
@@ -32,6 +33,7 @@ import { Payment_type } from "../../../interfaces/payment";
             band: "bg-purple-700",
             tile: "bg-purple-100 text-purple-700",
             button: "bg-purple-700 hover:bg-purple-800 focus-visible:ring-purple-700",
+            labelColor: "bg-purple-100 text-purple-800"
         },
     } as const;
 
@@ -86,21 +88,27 @@ export default function Payment() {
     // #region 3) --> method
         const handelUpdate_payment = async(data: Enrollment_type) => {
 
-            const test = {
-                 erl_id: data.id,
-                    erl_crs_id: data.course?.id
-            }
-            // console.log('test = ',test)
-
             // loading
             setIsLoading(true)
 
             // UPDATE data
             try {
-                await api.put(`/payment/${data.payment?.id}`, {
-                    erl_id: data.id,
-                    erl_crs_id: data.course?.id
-                });
+                if (data.payment?.pym_reason == 'Course enrollment') {
+                    await api.put(`/payment/${data.payment?.id}`, {
+                        erl_id: data.id,
+                        erl_crs_id: data.course?.id,
+
+                        switch: 'enrollment'
+                    });
+                }
+                else if (data.payment?.pym_reason == 'Assessment retake') {
+                    await api.put(`/payment/${data.payment?.id}`, {
+                        erl_id: data.id,
+                        erl_asm_id: data.payment.assessment?.id,
+
+                        switch: 'retake'
+                    });
+                }
                 fetchData_payment()
             }
             catch(error) {
@@ -212,7 +220,8 @@ export default function Payment() {
                                         icon: <ReasonIcon size={28} strokeWidth={1.75} />,
                                         iconColor: reason.tile,
                                         title: row.course?.crs_title,
-                                        subtitleLabel: row.payment?.pym_payment_no,
+                                        subtitleLabel: row.payment?.assessment?.asm_title,
+                                        subtitleLabel_color: reason.labelColor,
 
                                         content: (
                                             <div className="mt-5 grid grid-cols-2 gap-3">

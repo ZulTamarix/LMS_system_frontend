@@ -10,6 +10,7 @@ type CardItem = {
     title?: string;
     subtitle?: string;
     subtitleLabel?: string;
+    subtitleLabel_color?: string;
     content: ReactNode;
     action: ReactNode;
 };
@@ -46,14 +47,16 @@ export default function CardBase({ items, columns = 3 }: Props) {
                             </div>
 
                             <div className="min-w-0 flex-1">
-                                <h3 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900">
+                                <h3 className={`line-clamp-2 text-lg font-bold leading-snug text-slate-900 ${
+                                    columns >= 3 ? "min-h-[3rem]" : ""
+                                }`}>
                                     {item.title}
                                 </h3>
 
                                 {(item.subtitleLabel || item.subtitle) && (
                                     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                                         {item.subtitleLabel && (
-                                            <span className="rounded-md bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-800">
+                                            <span className={`rounded-md px-2 py-0.5 font-semibold ${item.subtitleLabel_color}`}>
                                                 {item.subtitleLabel}
                                             </span>
                                         )}

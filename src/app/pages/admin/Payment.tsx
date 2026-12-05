@@ -97,7 +97,7 @@ export default function Payment() {
                 header: "Status",
                 render: (row) => (
                   <>
-                      {row.payment?.pym_status == 'completed' ? (
+                      {row.payment?.pym_status == 'paid' ? (
                           <span className="py-1 px-2 rounded-full bg-green-100 text-green-600">Completed</span>
                       ) : 
                       row.payment?.pym_status == 'pending' ? (
@@ -136,6 +136,13 @@ export default function Payment() {
     return (
         <div className="space-y-6">
 
+            <div className="flex items-center justify-between">
+                {/* Page header */}
+                <div className="-mb-6">
+                    <PageHeader title="Payments" description="Display payment history made by learner"/>
+                </div>
+            </div>
+
             {/* Table */}
             <SplitPanel
                 content_1={
@@ -148,10 +155,10 @@ export default function Payment() {
                 }
                 content_2={
                     <>
-                    {/* Table */}
-                    <Grid>
-                        <Table fieldName={tableTitle_payment} data={filteredPayment} loading={spinner}/>
-                    </Grid>
+                        {/* Table */}
+                        <Grid>
+                            <Table fieldName={tableTitle_payment} data={filteredPayment} loading={spinner}/>
+                        </Grid>
                     </>
                 }
             />

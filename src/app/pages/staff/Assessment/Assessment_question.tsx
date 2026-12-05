@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router";
 import { Assessment_type } from "../../../interfaces/assessment";
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, Clock, CheckCircle2, ShieldCheck, Leaf, XCircle } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, Clock, CheckCircle2, ShieldCheck, Leaf, XCircle, RotateCcw, LockKeyhole } from "lucide-react";
 import api from "../../../api/axios";
 import Alert from "../../../components/ui_2nd/Alert";
 
@@ -108,19 +108,20 @@ export default function Assessment_question() {
         
         const submit = useCallback(
             (timedOut = false) => {
-                const correct = questions.filter( (q) => answersRef.current[q.id] === q.qst_answer ).length;
-                const maxScore = Number(assessment?.asm_score ?? 100);
+                const correct = questions.filter(
+                    (q) => answersRef.current[q.id] === q.qst_answer
+                ).length;
+
                 const score = totalQuestions
-                    ? Math.round((correct / totalQuestions) * maxScore)
+                    ? Math.round((correct / totalQuestions) * 100)
                     : 0;
 
-                const realPass = correct >= requiredCorrect;
                 const passed = correct >= requiredCorrect;
-                // const passed = attempt === 1 ? false : realPass;
+
                 setResult({ correct, score, passed, timedOut });
-                setIsLoading(true); // handleUpdate_score() sets it back to false when done
+                setIsLoading(true);
             },
-            [questions, assessment, totalQuestions, requiredCorrect, attempt]
+            [questions, totalQuestions, requiredCorrect]
         );
 
         const handleSubmit = () => {
@@ -175,6 +176,30 @@ export default function Assessment_question() {
                 setIsLoading(false);
             }
         };
+
+        const handleCreate_payment = async () => {
+            
+            // loading
+            setIsLoading(true);
+
+            try {
+                // UPDATE in database
+                await api.post(`/payment`, {
+                    pym_erl_id: assessment?.course?.enrollment?.id,
+                    pym_asm_id: assessment?.id
+                    // switch: 'attempt'
+                });
+
+                setIs_alert(false);
+                navigate(-1)
+            }
+            catch (error) {
+                console.error('Error:', error);
+            }
+            finally {
+                setIsLoading(false);
+            }
+        }
 
     // #endregion
 
@@ -269,25 +294,53 @@ export default function Assessment_question() {
         if (noAttemptsLeft) {
             return (
                 <>
-                    <div className="min-h-screen bg-gray-50 p-4 md:p-0">
-                        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center">
-                            <XCircle size={48} className="mx-auto text-red-500" />
-                            <h2 className="mt-3 text-xl font-bold">No attempts left</h2>
-                            <p className="mt-1 text-gray-600">
-                                You have used all {MAX_ATTEMPTS} attempts for this assessment.
-                            </p>
-                            
-                            <div className="mt-6 flex flex-wrap justify-center gap-3">
-                                <button onClick={() => navigate(-1)} className="cursor-pointer rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary">
-                                    Back to course
-                                </button>
-                                <button onClick={() => setIs_alert(true)} disabled={isLoading} className="cursor-pointer rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-                                    Retake assessment
-                                </button>
+                    <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                        {/* Status */}
+                        <div className="px-6 pb-6 pt-8 text-center sm:px-8">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 ring-8 ring-rose-50/60">
+                                <LockKeyhole size={26} className="text-rose-600" aria-hidden="true" />
                             </div>
+
+                            <h2 className="mt-5 text-xl font-semibold tracking-tight text-gray-900">
+                                No attempts left
+                            </h2>
+                            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-gray-600">
+                                You've used all {MAX_ATTEMPTS} attempts for this assessment. Pay the retake fee to try again.
+                            </p>
+                        </div>
+
+                        {/* Retake price */}
+                        <div className="mx-6 flex items-center justify-between rounded-xl bg-gray-50 px-5 py-4 ring-1 ring-inset ring-gray-200 sm:mx-8">
+                            <span className="text-sm font-medium text-gray-600">Retake fee</span>
+                            <span className="text-2xl font-bold tabular-nums text-gray-900">
+                                <span className="mr-1 text-sm font-semibold text-gray-500">RM</span>
+                                {Number(assessment.asm_price_retake).toFixed(2)}
+                            </span>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex flex-col-reverse gap-3 p-6 sm:flex-row sm:p-8 sm:pt-6">
+                            <button
+                                type="button"
+                                onClick={() => navigate(-1)}
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                            >
+                                <ArrowLeft size={16} aria-hidden="true" />
+                                Back to course
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setIs_alert(true)}
+                                disabled={isLoading}
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <RotateCcw size={16} aria-hidden="true" />
+                                Retake assessment
+                            </button>
                         </div>
                     </div>
-
+                    
                     {/* Retake assessment */}
                     <Alert
                         open={isAlert}
@@ -298,6 +351,7 @@ export default function Assessment_question() {
                         onCancel={() => setIs_alert(false)}
                         onConfirm={() => {
                             // Handle payment
+                            handleCreate_payment()
                         }}
                     />
                 </>
@@ -343,11 +397,15 @@ export default function Assessment_question() {
                             )}
                             <p className="mt-2 text-gray-600">
                                 You answered {result.correct} of {totalQuestions} correctly
-                                (score {result.score}/{assessment.asm_score}).
                             </p>
-                            <p className="text-sm text-gray-500">
-                                You need at least {requiredCorrect} correct answers to pass.
-                            </p>
+                            <div className="mt-3 rounded-lg bg-gray-100 px-4 py-3">
+                                <p className="text-2xl font-bold text-gray-900">
+                                    {result.score}%
+                                </p>
+                                <p className="mt-1 text-xs text-black">
+                                    Required to pass: {requiredCorrect} / {totalQuestions} correct answers
+                                </p>
+                            </div>
 
                             <div className="mt-6 flex flex-wrap justify-center gap-3">
                                 <button onClick={() => navigate(-1)} className="cursor-pointer rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary">

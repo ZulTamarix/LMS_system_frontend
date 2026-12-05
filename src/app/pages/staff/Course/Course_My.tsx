@@ -85,7 +85,7 @@ export default function Course_My() {
                     return (
                         <>
                             {/* Completion */}
-                            <div className="--5 mb-4">
+                            <div className="-mt-5 mb-4">
                                 <div className="mb-2 flex items-center justify-between text-sm">
                                     <span className="font-medium text-slate-700">
                                         {isCompleted ? "Course completed" : "Your progress"}

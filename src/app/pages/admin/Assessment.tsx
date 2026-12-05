@@ -15,6 +15,7 @@ import Alert from "../../components/ui_2nd/Alert";
 import api from "../../api/axios";
 import { Course_type } from "../../interfaces/course";
 import { Question_type } from "../../interfaces/question";
+import PageHeader from "../../components/ui_2nd/PageHeader";
 
 export default function Assessment() {
   
@@ -38,8 +39,8 @@ export default function Assessment() {
             asm_title: "",
             asm_question_total: 1,
             asm_question_required: 1,
-            asm_timeLimit: 45,
-            asm_score: 0,
+            asm_timeLimit: 0,
+            asm_price_retake: 0,
             asm_status: "active",
         });
         const [formQuestion, setForm_question] = useState(false)
@@ -58,8 +59,8 @@ export default function Assessment() {
                     asm_title: "",
                     asm_question_total: 1,
                     asm_question_required: 1,
-                    asm_timeLimit: 45,
-                    asm_score: 0,
+                    asm_timeLimit: 0,
+                    asm_price_retake: 0,
                     asm_status: "active",
                 })
             }
@@ -205,13 +206,17 @@ export default function Assessment() {
                 // loading
                 setSpinner(true)
 
-                api.get(`/course`)
+                api.get(`/course`, {
+                    params: {
+                        switch: 'admin'
+                    }
+                })
                 .then((response) => {
-                    // console.log('response  = ',response.data.data)
+                    console.log('response  = ',response.data.data)
                     setDatabase_course(response.data.data);
                     setAssessment ((prev) => ({
                         ...prev,
-                        asm_crs_id: response.data[0]?.id || 0,
+                        asm_crs_id: response.data.data[0]?.id || 0,
                     }))
                 })
                 .catch((error) => {
@@ -253,12 +258,6 @@ export default function Assessment() {
                 header: "Time limit (minute)",
                 render: (row) => 
                     <span>{row.asm_timeLimit}</span>
-            },
-            {
-                key: "5",
-                header: "Total score",
-                render: (row) => 
-                    <span>{row.asm_score}</span>
             },
             {
                 key: "6",
@@ -337,7 +336,7 @@ export default function Assessment() {
     //#endregion
 
 
-    //#region 5) --> searchbar
+    // #region 5) --> searchbar
         const filteredAssessment = databaseAssessment.filter((data) => {
             const search = searchDatabase.toLowerCase().trim()
 
@@ -346,7 +345,6 @@ export default function Assessment() {
                 String(data.asm_question_total).toLowerCase().includes(search) ||
                 String(data.asm_question_required).toLowerCase().includes(search) ||
                 String(data.asm_timeLimit).toLowerCase().includes(search) ||
-                String(data.asm_score).toLowerCase().includes(search) ||
                 data.asm_status.toLowerCase().includes(search)
             )
         })
@@ -358,15 +356,16 @@ export default function Assessment() {
 
             {/* Header */}
             <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold text-gray-900">Assessments</h1>
-                    <p className="text-sm text-gray-500 mt-1">Manage training assessments and content</p>
+
+                {/* Page header */}
+                <div className="-mb-6">
+                    <PageHeader title="Assessments" description="Manage training assessments and content"/>
                 </div>
+
                 {/* <button className="flex items-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]" onClick={() => setShowAddAssessmentModal(true)}> */}
-                <button onClick={()=> {setForm_assessment(true); setCrud('create')}} className="flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]">
-                
-                <Plus className="w-4 h-4" />
-                Add Assessment
+                <button disabled={spinner} onClick={()=> {setForm_assessment(true); setCrud('create')}} className={`flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg ${spinner? 'cursor-not-allowed' : 'cursor-pointer hover:bg-[#1e293b]'}`}>
+                    <Plus className="w-4 h-4" />
+                    Add Assessment
                 </button>
             </div>
 
@@ -453,10 +452,10 @@ export default function Assessment() {
                             type="number"
                         />
                         <Field
-                            label="Total Score"
-                            placeholder="Enter total score"
-                            value={String(assessment.asm_score)}
-                            onChange={(e) => setAssessment({ ...assessment, asm_score: Number(e.target.value) })}
+                            label="Retake price"
+                            placeholder="Enter price for retake"
+                            value={String(assessment.asm_price_retake)}
+                            onChange={(e) => setAssessment({ ...assessment, asm_price_retake: Number(e.target.value) })}
                             type="number"
                         />
                     </Grid>

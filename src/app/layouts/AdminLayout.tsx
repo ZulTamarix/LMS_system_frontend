@@ -43,7 +43,7 @@ export default function AdminLayout() {
     // { path: "/admin/certifications", label: "Certifications", icon: Award },
     { path: "/admin/payments", label: "Payments", icon: CreditCard },
     { path: "/admin/reports", label: "Reports", icon: FileText },
-    { path: "/admin/settings", label: "Settings", icon: Settings },
+    // { path: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
   return (

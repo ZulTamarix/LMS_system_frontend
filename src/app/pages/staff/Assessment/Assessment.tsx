@@ -84,6 +84,7 @@ export default function Dashboard() {
                 }
             })
             .then((response) => {
+                console.log('data = ',response.data.data)
                 setDatabase_assessment(response.data.data);
             })
             .catch((error) => {
@@ -108,7 +109,6 @@ export default function Dashboard() {
             return databaseAssessment.filter((data) => (
                 data.asm_title?.toLowerCase().includes(search) ||
                 data.course?.crs_title?.toLowerCase().includes(search) ||
-                String(data.asm_score).includes(search) ||
                 String(data.asm_timeLimit).includes(search) ||
                 String(data.asm_question_total).includes(search) ||
                 data.asm_status?.toLowerCase().includes(search)
@@ -182,6 +182,9 @@ export default function Dashboard() {
 
                                         title: row.asm_title,
                                         subtitleLabel: row.score?.scr_status,
+                                        // subtitleLabel_color: 'bg-indigo-100 text-indigo-800',
+                                        subtitleLabel_color: canStart? 'bg-blue-100 text-blue-700' : isPassed? 'bg-emerald-100 text-emerald-700' : attempt==0? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700',
+
 
                                         content: (
                                             <div className="mt-5 grid grid-cols-3 gap-3">
@@ -212,23 +215,33 @@ export default function Dashboard() {
                                                 <div className="mt-auto pt-4">
                                                     <button
                                                         onClick={() => handleOpen_assessment(row)}
+                                                        disabled={row.payment?.pym_status === 'pending'}
                                                         className={` text-white inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                                                            canStart
-                                                                ? 'cursor-pointer bg-blue-800 hover:opacity-90'
-                                                                : isPassed
-                                                                    ? 'cursor-pointer bg-emerald-600'
-                                                                    : attempt === 0
-                                                                        ? 'cursor-pointer bg-rose-500'
-                                                                        : 'cursor-not-allowed bg-slate-500'
+                                                                canStart
+                                                                    ? 'cursor-pointer bg-blue-800 hover:opacity-90'
+                                                                    : isPassed
+                                                                        ? 'cursor-pointer bg-emerald-600'
+                                                                        : attempt === 0
+                                                                            ? row.payment?.pym_status === 'pending' 
+                                                                                ? 'cursor-not-allowed bg-rose-500'
+                                                                                : 'cursor-pointer bg-rose-500'
+                                                                                    : 'cursor-not-allowed bg-slate-500'
                                                                     
                                                                     
                                                         }`}
                                                     >
                                                         {isPassed && <CheckCircle2 size={16} />}
-                                                        {attempt === 0   ? 'Failed'
+                                                        {/* {(attempt === 0 && row.payment?.pym_status == 'pending')   ? 'Failed'
                                                         : isPassed       ? 'Already passed'
                                                         : isActive       ? 'Start assessment'
-                                                        :                  'Not available'}
+                                                        :                  'Not available'} */}
+                                                        {attempt === 0
+                                                            ? row.payment?.pym_status === 'pending'
+                                                                ? 'Pending payment'
+                                                                : 'Failed'
+                                                            : isActive
+                                                                ? 'Start assessment'
+                                                                : 'Not available'}
                                                     </button>
                                                 </div>
                                             </>

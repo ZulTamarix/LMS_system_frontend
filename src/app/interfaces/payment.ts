@@ -1,3 +1,5 @@
+import { Assessment_type } from "./assessment";
+
 export interface Payment_type {
     id: number;
     pym_erl_id: number;
@@ -8,4 +10,6 @@ export interface Payment_type {
     pym_payment_no: string;
     pym_payment_date: string;
     pym_payment_time: string;
+
+    assessment?: Assessment_type
 }

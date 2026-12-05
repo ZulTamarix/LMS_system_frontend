@@ -23,6 +23,7 @@ import Alert from "../../components/ui_2nd/Alert";
 import api, { api_file_newTab } from "../../api/axios";
 
 import { File_type } from "../../interfaces/file";
+import PageHeader from "../../components/ui_2nd/PageHeader";
 
 export default function Courses() {
   
@@ -580,14 +581,16 @@ export default function Courses() {
 
             {/* Header */}
             <div className="flex items-center justify-between">
-                <div>
-                <h1 className="text-2xl font-semibold text-gray-900">Courses</h1>
-                <p className="text-sm text-gray-500 mt-1">Manage training courses and content</p>
+               
+                {/* Page header */}
+                <div className="-mb-6">
+                    <PageHeader title="Courses" description="Manage training courses and content"/>
                 </div>
+                
                 {/* <button className="flex items-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]" onClick={() => setShowAddCourseModal(true)}> */}
-                <button onClick={()=> {setForm_course(true); setCrud('create')}} className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg hover:bg-[#1e293b]">
-                <Plus className="w-4 h-4" />
-                Add Course
+                <button disabled={spinner} onClick={()=> {setForm_course(true); setCrud('create')}}  className={`flex items-center justify-center gap-2 px-4 py-2 bg-[#1e3a8a] text-white rounded-lg ${spinner? 'cursor-not-allowed' : 'cursor-pointer hover:bg-[#1e293b]'}`}>
+                    <Plus className="w-4 h-4" />
+                    Add Course
                 </button>
             </div>
 

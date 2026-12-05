@@ -39,7 +39,7 @@ export default function StaffLayout() {
     { path: "/staff/certificates", label: "Certificates", icon: Award },
     { path: "/staff/payments", label: "Payments", icon: CreditCard },
     { path: "/staff/reports", label: "Reports", icon: FileText },
-    { path: "/staff/settings", label: "Settings", icon: Settings },
+    // { path: "/staff/settings", label: "Settings", icon: Settings },
   ];
 
   return (

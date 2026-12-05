@@ -21,7 +21,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
   import Admin_Payment from "./pages/admin/Payment";
 
 // b. staff
-  import Staff_Dashboard from "./pages/admin/Dashboard";
+  import Staff_Dashboard from "./pages/staff/Dashboard";
   import Staff_User from "./pages/staff/User";
   import Staff_Courses_All from "./pages/staff/Course/Course_All";
   import Staff_Courses_My from "./pages/staff/Course/Course_My";
@@ -95,6 +95,7 @@ export const router = createBrowserRouter([
       
       { path: "payments", Component: Staff_Payment },
       { path: "payments/detail", Component: Staff_Payment_Detail },
+
     ],
   },
 
