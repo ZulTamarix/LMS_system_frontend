@@ -10,22 +10,6 @@ import LineChart from "../../components/ui_2nd/Dashboard/LineChart";
 import { Dashboard_type } from "../../interfaces/dashboard";
 import BarChart_Horizontal from "../../components/ui_2nd/Dashboard/BarChart_Horizontal";
 
-// #region helpers
-  const num = (v: number | string | undefined | null) => Number(v) || 0;
-
-
-  // "2026-12-05" -> Date at local midnight (avoids timezone day-shift)
-  const parseDate = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00`);
-
-  const daysSince = (value: string) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return Math.round((today.getTime() - parseDate(value).getTime()) / 86_400_000);
-  };
-
-// #endregion
-
-
 export default function Dashboard() {
 
   // #region 1) --> useState
@@ -94,7 +78,7 @@ export default function Dashboard() {
           value={databaseDashboard?.admin.count?.count_course || 0}
           label="Total course"
           linkText="View course"
-          path="/admin/course"
+          path="/admin/courses"
         />
         <KpiCard
           icon={BookOpenCheck}

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 interface FormProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   title?: string;
   children: ReactNode;
   footer?: ReactNode;

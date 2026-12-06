@@ -1,40 +1,94 @@
-import { Download, FileText, TrendingUp, Calendar } from "lucide-react";
+import { Users, Wallet, BookOpen } from "lucide-react";
 import PageHeader from "../../components/ui_2nd/PageHeader";
-import CardReport from "../../components/ui_2nd/Card_report";
 import { Report_type } from "../../interfaces/report";
+import { useCallback, useState } from "react";
+
+import api from "../../api/axios";
+import { Report_DateRange } from "../../components/ui_2nd/Report/Report_DateRange";
+import { Report_Card } from "../../components/ui_2nd/Report/Report_Card";
+import Form from "../../components/ui_2nd/Form";
 
 export default function Reports() {
- 
+  
   const reports: Report_type[] = [
     {
       id: 1,
-      title: "Monthly Training Report",
-      description: "Complete overview of training activities",
-      date_start: "2024-02-01",
-      date_end: "2024-02-29",
+      title: "Enrollment Report",
+      description: "View learner enrollment records, course progress, and completion status.",
+      type: 'enrollment',
+      icon: Users,
     },
     {
       id: 2,
-      title: "Certification Expiry Report",
-      description: "List of expiring certifications",
-      date_start: "2024-02-01",
-      date_end: "2024-02-15",
+      title: "Revenue Report",
+      description: "Track payment transactions, total revenue, and payment status.",
+      type: 'revenue',
+      icon: Wallet,
     },
     {
       id: 3,
-      title: "Employee Progress Report",
-      description: "Individual employee training progress",
-      date_start: "2024-02-01",
-      date_end: "2024-02-10",
-    },
-    {
-      id: 4,
-      title: "Compliance Audit Report",
-      description: "Regulatory compliance status",
-      date_start: "2024-02-01",
-      date_end: "2024-02-20",
+      title: "Course Report",
+      description: "Analyze course performance, total enrollments, and learner completion rates.",
+      type: 'course',
+      icon: BookOpen,
     },
   ];
+
+  // #region 1) --> useState
+    // spinner
+    const [spinner, setSpinner] = useState(false)
+    // form
+    const [form, setForm] = useState(false)
+    // change date
+    const [date, setDate] = useState({
+        start: new Date(new Date().setDate(new Date().getDate() - 7)).toLocaleDateString('en-CA'), // today
+        end: new Date().toLocaleDateString('en-CA') // 7 day before
+    });
+
+  //#endregion
+
+
+  // #region 3) --> method
+    const handleExcel = (data: Report_type) => {
+      console.log('type = ',data.type)
+      fetchData_report(date, data)
+    }
+    const handlePdf = (data: Report_type) => {
+      console.log('type = ',data.type)
+      fetchData_report(date, data)
+    }
+  // #endregion
+  
+
+  // #region 4) --> database
+    const fetchData_report = useCallback((date: any, data: Report_type) => {
+        
+        // loading
+        setSpinner(true)
+        setForm(true)
+
+        api.get(`/report`, {
+            params: {
+                switch: 'admin',
+                feature: data.type,
+                start: date.start,
+                end: date.end
+            }
+        })
+        .then((response) => {
+            console.log('report = ',response.data.data)
+        })
+        .catch((error) => {
+            console.error('Error fetching data:', error.data);
+        })
+        .finally(() => {
+            setSpinner(false)
+            setForm(false)
+        })
+    }, [])
+
+    //#endregion
+
 
   return (
     <div className="space-y-6">
@@ -42,66 +96,48 @@ export default function Reports() {
       <div className="flex items-center justify-between">
           {/* Page header */}
           <div className="-mb-6">
-              <PageHeader title="Reports" description="Generate and download training reports"/>
+              <PageHeader title="Reports" description="Generate and download data reports"/>
+          </div>
+
+          {/* Date */}
+          <div className="flex items-center gap-2">
+            <Report_DateRange date={date} setDate={setDate}/>
           </div>
       </div>
 
-      {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5 text-[#1e3a8a]" />
-            </div>
-            <span className="text-sm text-gray-600">Total Reports</span>
-          </div>
-          <p className="text-3xl font-semibold text-gray-900">48</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-green-600" />
-            </div>
-            <span className="text-sm text-gray-600">This Month</span>
-          </div>
-          <p className="text-3xl font-semibold text-gray-900">12</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Download className="w-5 h-5 text-purple-600" />
-            </div>
-            <span className="text-sm text-gray-600">Downloads</span>
-          </div>
-          <p className="text-3xl font-semibold text-gray-900">156</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-orange-600" />
-            </div>
-            <span className="text-sm text-gray-600">Scheduled</span>
-          </div>
-          <p className="text-3xl font-semibold text-gray-900">8</p>
-        </div>
-      </div> */}
-
+      {/* Table */}
       <div className="bg-white rounded-xl border border-gray-400">
         <div className="p-6 border-b border-gray-400">
           <h3 className="text-lg font-semibold text-gray-900">Available Reports</h3>
         </div>
         <div className="divide-y divide-gray-300">
           {reports.map((report) => (
-            <CardReport
+            <Report_Card
+              loading={spinner}
               key={report.id}
               report={report}
-              // onDownload={() => handleDownload(report)}
+              date={date}
+              onExcel={() => handleExcel(report)}
+              onPDF={() => handlePdf(report)}
             />
           ))}
         </div>
       </div>
+
+      {/* Loading state */}
+      <Form title="Generating Report" isOpen={form}  width="max-w-2xl">
+      {/* <Form title="Generating Report" isOpen={form} onClose={() => setForm(false)} width="max-w-2xl" disableClose={spinner}> */}
+        <div className="flex flex-col items-center justify-center py-12 gap-4">
+
+          <div className="w-12 h-12 border-4 border-gray-300 border-t-primary rounded-full animate-spin" />
+
+          <div className="text-center">
+            <p className="font-semibold text-gray-800">Fetching Report Data</p>
+            <p className="text-sm text-gray-500 mt-1">Please wait while we prepare your report...</p>
+          </div>
+
+        </div>
+      </Form>
 
 
     </div>

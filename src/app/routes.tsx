@@ -3,7 +3,6 @@ import AdminLayout from "./layouts/AdminLayout";
 import MobileLayout from "./layouts/MobileLayout";
 import StaffLayout from "./layouts/StaffLayout";
 import Admin_Dashboard from "./pages/admin/Dashboard";
-import Reports from "./pages/admin/Reports";
 import Settings from "./pages/admin/Settings";
 import Login from "./pages/mobile/Login";
 import Home from "./pages/mobile/Home";
@@ -19,6 +18,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
   import Admin_Courses from "./pages/admin/Courses";
   import Admin_Assessment from "./pages/admin/Assessment";
   import Admin_Payment from "./pages/admin/Payment";
+  import Admin_Reports from "./pages/admin/Reports";
 
 // b. staff
   import Staff_Dashboard from "./pages/staff/Dashboard";
@@ -32,6 +32,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
   import Staff_Certificate_Detail from "./pages/staff/Certificate/Certificate_Detail";
   import Staff_Payment from "./pages/staff/Payment/Payment";
   import Staff_Payment_Detail from "./pages/staff/Payment/Payment_Detail";
+  import Staff_Reports from "./pages/staff/Reports";
 
 
 export const router = createBrowserRouter([
@@ -65,7 +66,7 @@ export const router = createBrowserRouter([
       { path: "assessment", Component: Admin_Assessment },
       { path: "payments", Component: Admin_Payment },
       // { path: "certifications", Component: Certifications },
-      { path: "reports", Component: Reports },
+      { path: "reports", Component: Admin_Reports },
       { path: "settings", Component: Settings },
     ],
   },
@@ -95,6 +96,8 @@ export const router = createBrowserRouter([
       
       { path: "payments", Component: Staff_Payment },
       { path: "payments/detail", Component: Staff_Payment_Detail },
+      
+      { path: "reports", Component: Staff_Reports },
 
     ],
   },
