@@ -7,9 +7,9 @@ import api from "../../api/axios";
 import { Report_DateRange } from "../../components/ui_2nd/Report/Report_DateRange";
 import { Report_Card } from "../../components/ui_2nd/Report/Report_Card";
 import Form from "../../components/ui_2nd/Form";
+import { generateExcel } from "../../components/export/excel.service";
+import { generatePDF_simple } from "../../components/export/pdf.service";
 
-export default function Reports() {
-  
   const reports: Report_type[] = [
     {
       id: 1,
@@ -33,12 +33,17 @@ export default function Reports() {
       icon: BookOpen,
     },
   ];
+  
+export default function Reports() {
+  
 
   // #region 1) --> useState
     // spinner
     const [spinner, setSpinner] = useState(false)
     // form
     const [form, setForm] = useState(false)
+    // type
+    const [type, setType] = useState<'excel' | 'pdf'>('excel')
     // change date
     const [date, setDate] = useState({
         start: new Date(new Date().setDate(new Date().getDate() - 7)).toLocaleDateString('en-CA'), // today
@@ -50,11 +55,11 @@ export default function Reports() {
 
   // #region 3) --> method
     const handleExcel = (data: Report_type) => {
-      console.log('type = ',data.type)
+      setType('excel')
       fetchData_report(date, data)
     }
     const handlePdf = (data: Report_type) => {
-      console.log('type = ',data.type)
+      setType('pdf')
       fetchData_report(date, data)
     }
   // #endregion
@@ -75,8 +80,54 @@ export default function Reports() {
                 end: date.end
             }
         })
+        
         .then((response) => {
-            console.log('report = ',response.data.data)
+            // console.log('report = ',response.data.data)
+
+            if(type == 'excel') {
+              generateExcel(`report-${data.type}.xlsx`, response.data.data);
+            }
+            else if(type == 'pdf') {
+              let pdfTitle:any = []
+              let title = ''
+
+              if(data.type == 'enrollment') {
+                title = 'ENROLLMENT REPORT'
+                pdfTitle = [
+                    { key: 'learner', label: 'LEARNER' },
+                    { key: 'title', label: 'TITLE' },
+                    { key: 'payment', label: 'PAYMENT' },
+                    { key: 'date_enrollment', label: 'ENROLLMENT DATE' },
+                    { key: 'progress', label: 'PROGRESS' },
+                    { key: 'status', label: 'STATUS' },
+                ];
+              }
+              else if(data.type == 'revenue') {
+                title = 'REVENUE REPORT'
+                pdfTitle = [
+                    { key: 'learner', label: 'LEARNER' },
+                    { key: 'course', label: 'COURSE' },
+                    { key: 'amount', label: 'AMOUNT' },
+                    { key: 'date_payment', label: 'PAYMENT DATE' },
+                    { key: 'status', label: 'STATUS' },
+                ];
+              }
+              else if(data.type == 'course') {
+                title = 'COURSE REPORT'
+                pdfTitle = [
+                    { key: 'title', label: 'TITLE' },
+                    { key: 'type', label: 'TYPE' },
+                    { key: 'total_learner', label: 'TOTAL LEARNER' },
+                    { key: 'completed', label: 'COMPLETED' },
+                    { key: 'in_progress', label: 'IN PROGRESS' },
+                    { key: 'rate_completion', label: 'COMPLETION RATE' },
+                ];
+              }
+
+              generatePDF_simple(response.data.data, title, pdfTitle, 'landscape', 'A4');
+            }
+            
+
         })
         .catch((error) => {
             console.error('Error fetching data:', error.data);

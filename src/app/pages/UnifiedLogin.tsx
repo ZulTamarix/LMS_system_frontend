@@ -207,14 +207,6 @@ export default function UnifiedLogin() {
                           </span>
                       </p>
 
-                      {/* Staff Demo Credentials */}
-                      <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                        <p className="text-xs font-medium text-orange-900 mb-2">Demo Credentials:</p>
-                        <div className="text-xs text-orange-700 space-y-1">
-                          <p><span className="font-medium">Email:</span> tech@company.com</p>
-                          <p><span className="font-medium">Password:</span> any password</p>
-                        </div>
-                      </div>
                     </form>
                   )}
 
@@ -278,14 +270,6 @@ export default function UnifiedLogin() {
                         Sign In as Admin
                       </button>
 
-                      {/* Admin Demo Credentials */}
-                      <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                        <p className="text-xs font-medium text-blue-900 mb-2">Demo Credentials:</p>
-                        <div className="text-xs text-blue-700 space-y-1">
-                          <p><span className="font-medium">Username:</span> admin</p>
-                          <p><span className="font-medium">Password:</span> password@1</p>
-                        </div>
-                      </div>
                     </form>
                   )}
 

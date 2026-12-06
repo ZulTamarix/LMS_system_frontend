@@ -59,7 +59,7 @@ export function Report_Card({ loading, report, date, onExcel, onPDF }: Props) {
                   Excel
               </button>
 
-              <button onClick={onPDF} disabled={loading} className={`${loading? 'cursor-not-allowed bg-slate-400'     : 'cursor-pointer bg-red-600 hover:bg-gray-100'}    flex items-center gap-2 px-4 py-2 text-white rounded-lg`}>
+              <button onClick={onPDF} disabled={loading} className={`${loading? 'cursor-not-allowed bg-slate-400'     : 'cursor-pointer bg-red-600 hover:bg-red-700'}    flex items-center gap-2 px-4 py-2 text-white rounded-lg`}>
                   <FileText className="w-4 h-4" />
                   PDF
               </button>
