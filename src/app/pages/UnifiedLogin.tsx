@@ -10,6 +10,9 @@ type LoginType = "admin" | "staff";
 
 export default function UnifiedLogin() {
 
+  // spinner 
+    const [spinner, setSpinner] = useState(false)
+
   // #region 2) -> from Zulhazmi
 
     const navigate = useNavigate();
@@ -51,6 +54,10 @@ export default function UnifiedLogin() {
     const handleSubmit = async (e:any) => {
         e.preventDefault();
         try {
+
+            // loading
+            setSpinner(true)
+
             const response = await api.post(`/login`, {
               usr_email: activeTab=='admin'? adminEmail: staffEmail,
               usr_password: activeTab=='admin'? adminPassword: staffPassword,
@@ -66,12 +73,15 @@ export default function UnifiedLogin() {
             ) : (
               navigate('/staff/dashboard')
             )}
+            setSpinner(false)
+
         }
         catch(error) {
             // console.error('Error:', error.response.data); // use only to remove warning on vscode
         }
     };
   // #endregion
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1e3a8a] to-[#1e293b] p-4">
@@ -192,10 +202,7 @@ export default function UnifiedLogin() {
                         </a>
                       </div>
 
-                      <button
-                        type="submit"
-                        className="cursor-pointer w-full py-3 bg-gradient-to-r from-[#d97706] to-[#ea580c] text-white rounded-lg font-medium hover:from-[#ea580c] hover:to-[#d97706] transition-all shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2"
-                      >
+                      <button type="submit" disabled={spinner} className="cursor-pointer w-full py-3 bg-gradient-to-r from-[#d97706] to-[#ea580c] text-white rounded-lg font-medium hover:from-[#ea580c] hover:to-[#d97706] transition-all shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                         <LogIn className="w-5 h-5" />
                         Sign In as User
                       </button>
@@ -262,10 +269,7 @@ export default function UnifiedLogin() {
                         </div>
                       </div>
 
-                      <button
-                        type="submit"
-                        className="cursor-pointer w-full py-3 bg-[#1e3a8a] text-white rounded-lg font-medium hover:bg-[#1e293b] transition-colors shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2"
-                      >
+                      <button type="submit" disabled={spinner} className="cursor-pointer w-full py-3 bg-[#1e3a8a] text-white rounded-lg font-medium hover:bg-[#1e293b] transition-colors shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                         <LogIn className="w-5 h-5" />
                         Sign In as Admin
                       </button>

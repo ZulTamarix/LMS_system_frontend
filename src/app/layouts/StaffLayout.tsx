@@ -9,15 +9,21 @@ export default function StaffLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [subOpen, setSub_open] = useState(false)
+  const [spinner, setSpinner] = useState(false);
 
   const handleLogout = async() => {
     try {
+      // loading
+      setSpinner(true)
+
       await api.post(`/logout`);
 
       localStorage.removeItem('token');
       localStorage.removeItem('user');
 
       navigate('/login');
+      setSpinner(false)
+
     } catch (error) {
       console.error('Logout error:', error);
     }
@@ -166,10 +172,7 @@ export default function StaffLayout() {
               <p className="text-xs text-blue-200 truncate">staff@company.com</p>
             </div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b]"
-          >
+          <button onClick={handleLogout} disabled={spinner} className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b] disabled:opacity-50 disabled:cursor-not-allowed">
             <LogOut className="w-5 h-5" />
             <span>Logout</span>
           </button>

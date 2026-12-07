@@ -42,8 +42,6 @@ export default function Reports() {
     const [spinner, setSpinner] = useState(false)
     // form
     const [form, setForm] = useState(false)
-    // type
-    const [type, setType] = useState<'excel' | 'pdf'>('excel')
     // change date
     const [date, setDate] = useState({
         start: new Date(new Date().setDate(new Date().getDate() - 7)).toLocaleDateString('en-CA'), // today
@@ -55,18 +53,16 @@ export default function Reports() {
 
   // #region 3) --> method
     const handleExcel = (data: Report_type) => {
-      setType('excel')
-      fetchData_report(date, data)
+      fetchData_report(date, data, 'excel')
     }
     const handlePdf = (data: Report_type) => {
-      setType('pdf')
-      fetchData_report(date, data)
+      fetchData_report(date, data, 'pdf')
     }
   // #endregion
   
 
   // #region 4) --> database
-    const fetchData_report = useCallback((date: any, data: Report_type) => {
+    const fetchData_report = useCallback((date: any, data: Report_type, type: 'excel' | 'pdf') => {
         
         // loading
         setSpinner(true)
@@ -82,8 +78,6 @@ export default function Reports() {
         })
         
         .then((response) => {
-            // console.log('report = ',response.data.data)
-
             if(type == 'excel') {
               generateExcel(`report-${data.type}.xlsx`, response.data.data);
             }

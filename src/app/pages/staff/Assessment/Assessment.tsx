@@ -84,7 +84,7 @@ export default function Dashboard() {
                 }
             })
             .then((response) => {
-                console.log('data = ',response.data.data)
+                // console.log('data = ',response.data.data)
                 setDatabase_assessment(response.data.data);
             })
             .catch((error) => {

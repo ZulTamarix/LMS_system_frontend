@@ -38,7 +38,7 @@ export default function Dashboard() {
           },
         })
         .then((response) => {
-          console.log('response = ',response.data.data)
+          // console.log('response = ',response.data.data)
           setDatabase_dashboard(response.data.data);
         })
         .catch((error) => {

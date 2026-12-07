@@ -105,7 +105,7 @@ export default function User() {
 
         const handleSave = async () => {
             // TODO: send `draft` to your API and update `user`
-            console.log('data = ',draft)
+            // console.log('data = ',draft)
 
             // loading
             setIsLoading(true)

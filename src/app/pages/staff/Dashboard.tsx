@@ -114,7 +114,7 @@ export default function Dashboard() {
           },
         })
         .then((response) => {
-          console.log('data = ',response.data.data)
+          // console.log('data = ',response.data.data)
           setDatabase_dashboard(response.data.data);
         })
         .catch((error) => {

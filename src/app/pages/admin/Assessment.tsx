@@ -212,7 +212,7 @@ export default function Assessment() {
                     }
                 })
                 .then((response) => {
-                    console.log('response  = ',response.data.data)
+                    // console.log('response  = ',response.data.data)
                     setDatabase_course(response.data.data);
                     setAssessment ((prev) => ({
                         ...prev,

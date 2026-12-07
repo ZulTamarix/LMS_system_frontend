@@ -73,6 +73,7 @@ export default function Assessment_question() {
         const [attempt, setAttempt] = useState(MAX_ATTEMPTS - attemptsLeftFromDb + 1); // 1-based
         const [isLoading, setIsLoading] = useState(false)
         const [isAlert, setIs_alert] = useState(false);
+        const [score, setScore] = useState('')
         const [result, setResult] = useState<{
             correct: number;
             score: number;
@@ -117,6 +118,10 @@ export default function Assessment_question() {
                     : 0;
 
                 const passed = correct >= requiredCorrect;
+                // console.log('correct = ',correct)
+                // console.log('required = ',totalQuestions)
+                const totalScore = String(correct).concat(`/`,String(totalQuestions))
+                setScore(totalScore)
 
                 setResult({ correct, score, passed, timedOut });
                 setIsLoading(true);
@@ -152,16 +157,17 @@ export default function Assessment_question() {
 
             try {
                 // UPDATE in database
-
                 if(type === 'pass') {
                     await api.put(`/score/${assessment?.score?.id}`, {
                         erl_id: assessment?.score?.scr_erl_id,
                         crs_id: assessment?.asm_crs_id,
+                        scr_score: score,
                         switch: 'passed'
                     });
                 }
                 else if (type === 'retry') {
                     await api.put(`/score/${assessment?.score?.id}`, {
+                        scr_score: score,
                         switch: 'attempt'
                     });
 
@@ -170,7 +176,7 @@ export default function Assessment_question() {
                 }
             }
             catch (error) {
-                console.error('Error:', error);
+                console.error('Error:', error.response.data);
             }
             finally {
                 setIsLoading(false);
