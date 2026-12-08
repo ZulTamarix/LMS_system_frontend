@@ -51,7 +51,7 @@ export default function Course({ courses, renderAction, spinner }: Props) {
             String(data.crs_price).toLowerCase().includes(search) ||
             data.crs_status.toLowerCase().includes(search) ||
             data.crs_code.toLowerCase().includes(search) ||
-            data.crs_category.toLowerCase().includes(search)
+            data.category?.cat_name.toLowerCase().includes(search)
         );
     });
 
@@ -111,7 +111,7 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                             <CardBase
                                 columns={3}
                                 items={filteredCourse.map((row) => {
-                                    const type = row.crs_isPaid == 0 ? TYPE.free : TYPE.paid;
+                                    const type = row.crs_type == 'free' ? TYPE.free : TYPE.paid;
 
                                     return {
                                         id: row.id,
@@ -120,7 +120,7 @@ export default function Course({ courses, renderAction, spinner }: Props) {
                                         icon: <Leaf size={28} strokeWidth={1.75} />,
                                         iconColor: type.iconColor,
                                         title: row.crs_title,
-                                        subtitle: row.crs_category,
+                                        subtitle: row.category?.cat_name,
                                         subtitleLabel: row.crs_code,
                                         subtitleLabel_color: type.labelColor,
 

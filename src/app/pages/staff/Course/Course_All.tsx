@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, ArrowRight, BadgeCheck, CheckCircle, Clock, Gift, Hash, MapPin, Monitor, ShieldCheck, Sparkles, Tag, TypeIcon, Users, Wifi } from "lucide-react";
+import { AlertCircle, ArrowRight, BadgeCheck, CheckCircle, Clock, CreditCard, Gift, Hash, MapPin, Monitor, ShieldCheck, Sparkles, Tag } from "lucide-react";
 
 import Course from "./Course";
 import { Course_type } from "../../../interfaces/course";
@@ -45,7 +45,7 @@ export default function Course_All() {
                 erl_usr_id: user?.id,
                 erl_crs_id: course?.id,
 
-                version: course?.crs_isPaid == 1 ? 'paid' : 'free',
+                version: course?.crs_type,
               }
             );
 
@@ -102,9 +102,7 @@ export default function Course_All() {
     
     // #region 6) --> bullet point
       const isActive = course?.crs_status === "active";
-      const isPaid = Boolean(course?.crs_isPaid);
-      const isOnline = course?.crs_type === "online";
-      const TypeIcon = isOnline ? Monitor : MapPin;
+      const isPaid = Boolean(course?.crs_type == 'paid');
 
       const bulletPoints = course?.crs_description
                         ?.split("\n")
@@ -124,7 +122,7 @@ export default function Course_All() {
               courses={databaseCourse}
               spinner={spinner}
               renderAction={(data) => {
-                  const isFree = data.crs_isPaid == 0;
+                  const isFree = data.crs_type == 'free'
                   const isInactive = data.crs_status === "inactive";
 
                   return (
@@ -200,13 +198,12 @@ export default function Course_All() {
 
                 {/* ═════════ FLOATING STATS═════════ */}
                 <div className="relative z-10 mx-3 -mt-12 sm:mx-8">
-                  <div className="grid grid-cols-2 divide-x divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white/95 shadow-xl ring-1 ring-gray-900/5 backdrop-blur-xl sm:grid-cols-4 sm:divide-y-0">
+                  <div className="grid grid-cols-2 divide-x divide-y divide-gray-100 overflow-hidden rounded-2xl bg-white/95 shadow-xl ring-1 ring-gray-900/5 backdrop-blur-xl sm:grid-cols-3 sm:divide-y-0">
                     {[
                       { icon: Clock, label: "Duration", value: `${course?.crs_duration} minutes`, color: "text-blue-600 bg-blue-50" },
-                      { icon: TypeIcon, label: "Format", value: course?.crs_type, color: "text-violet-600 bg-violet-50", capitalize: true },
-                      { icon: Tag, label: "Category", value: course?.crs_category, color: "text-amber-600 bg-amber-50" },
+                      { icon: Tag, label: "Category", value: course?.category?.cat_name, color: "text-amber-600 bg-amber-50" },
                       { icon: Hash, label: "Course code", value: course?.crs_code, color: "text-emerald-600 bg-emerald-50", mono: true },
-                    ].map(({ icon: Icon, label, value, color, capitalize, mono }) => (
+                    ].map(({ icon: Icon, label, value, color, mono }) => (
                       <div key={label} className="flex items-center gap-3 p-4 transition hover:bg-gray-50/80">
                         <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${color}`}>
                           <Icon className="h-5 w-5" />
@@ -215,11 +212,7 @@ export default function Course_All() {
                           <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
                             {label}
                           </p>
-                          <p
-                            className={`truncate text-sm font-bold text-gray-900 ${
-                              capitalize ? "capitalize" : ""
-                            } ${mono ? "font-mono" : ""}`}
-                          >
+                          <p className={`truncate text-sm font-bold text-gray-900 ${mono ? "font-mono" : ""}`}>
                             {value}
                           </p>
                         </div>
@@ -302,7 +295,7 @@ export default function Course_All() {
                       <dl className="space-y-4 text-sm">
                         {[
                           { icon: Clock, label: "Duration", value: `${course?.crs_duration} min` },
-                          { icon: TypeIcon, label: "Format", value: course?.crs_type, capitalize: true },
+                          { icon: CreditCard, label: "Type", value: course?.crs_type, capitalize: true },
                         ].map(({ icon: Icon, label, value, capitalize }) => (
                           <div key={label} className="flex items-center justify-between">
                             <dt className="flex items-center gap-2.5 text-gray-500">
@@ -373,10 +366,6 @@ export default function Course_All() {
                       <div className="flex items-center justify-center gap-4 border-t border-gray-100 pt-5 text-xs text-gray-400">
                         <span className="flex items-center gap-1.5">
                           <ShieldCheck className="h-4 w-4" /> Secure enrollment
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          {isOnline ? <Wifi className="h-4 w-4" /> : <Users className="h-4 w-4" />}
-                          {isOnline ? "Learn anywhere" : "In-person sessions"}
                         </span>
                       </div>
                     </div>

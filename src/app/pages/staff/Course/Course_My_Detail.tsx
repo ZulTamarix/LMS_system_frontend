@@ -7,11 +7,6 @@ import Card from "../../../components/ui_2nd/Card";
 import api, {api_file_play} from "../../../api/axios";
 
 // #region 0) --> config
-    const STEPS = [
-        "Watch the Video and Read Study Guide (PDF)", 
-        "Take Assessment", 
-        "Get Certificate"
-    ];
     const formatTime = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
     const formatSize = (bytes: number) => bytes > 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`;
 
@@ -32,7 +27,6 @@ export default function Course_My() {
 
         // data
         const [course] = useState<Course_type | null>(location.state?.course || null);
-
         // leave protection
         const storageKey = `course_open_${course?.id}`;
         const [isReloaded] = useState(() => sessionStorage.getItem(storageKey) === "1");
@@ -48,15 +42,26 @@ export default function Course_My() {
                                                                     ?.filter((f) => f.material?.mat_status === "completed")
                                                                     .map((f) => f.id) ?? []
                                                             );
-       
+
+        // steps
+        const STEPS = [
+            "Watch the Video and Read Study Guide (PDF)",
+            ...(course?.crs_isAssessment == 1 ? ["Take Assessment"] : []),
+            "Get Certificate"
+        ];
+
         // progress
         const [enrollment, setEnrollment] = useState(course?.enrollment);
         const erlProgress = enrollment?.erl_progress ?? 0;
         const erlStatus = enrollment?.erl_status;
 
         // journey position: 0 = materials, 1 = assessment, 2 = certificate, 3 = all done
+        // const extraSteps =
+        //     erlStatus === "phase_3" ? 3 :
+        //     erlStatus === "phase_2" ? (erlProgress >= 100 ? 2 : 1) :
+        //     0;
         const extraSteps =
-            erlStatus === "phase_3" ? 3 :
+            erlStatus === "phase_3" ? STEPS.length :
             erlStatus === "phase_2" ? (erlProgress >= 100 ? 2 : 1) :
             0;
 
@@ -64,6 +69,8 @@ export default function Course_My() {
         const byOrder = (a: File_type, b: File_type) => a.fil_order - b.fil_order || a.id - b.id;
         const videos = course?.files?.filter((f) => f.fil_type === "video").sort(byOrder) || [];
         const pdfs = course?.files?.filter((f) => f.fil_type === "pdf").sort(byOrder) || [];
+        // const videos = course?.files?.filter((f) => f.fil_file?.toLowerCase().endsWith(".mp4")).sort(byOrder) || [];
+        // const pdfs = course?.files?.filter((f) => f.fil_file?.toLowerCase().endsWith(".pdf")).sort(byOrder) || [];
 
         // progress: materials = first 50% (split evenly by file), assessment = +25%, certificate = +25%
         const totalFiles = videos.length + pdfs.length;
@@ -75,7 +82,6 @@ export default function Course_My() {
         const percent = erlProgress; // the DB is the source of truth
         const isCompleted = erlStatus === "phase_3";
         
-
         // tabs
         const tabs = [
             videos.length > 0 && { key: "video" as const, label: "Videos", count: videos.length, Icon: PlayCircle },
@@ -155,7 +161,10 @@ export default function Course_My() {
                 // a. update 'enrollment' progress + 'material' status
                 if(type == 'progress') {
                     // UPDATE in database
-                    const progress = Math.ceil( ( (doneCount+1) /totalFiles) * 50)
+                    // const progress = Math.ceil( ( (doneCount+1) /totalFiles) * 50)
+                    const progress = Math.ceil(
+                        ((doneCount + 1) / totalFiles) * (course.crs_isAssessment == 1 ? 50 : 100)
+                    );
                     await api.put(`/enrollment/${course.enrollment?.id}`, {
                         fil_id: id, 
                         erl_progress: progress,
@@ -178,8 +187,8 @@ export default function Course_My() {
                     });
                     
                     // UPDATE step visually
-                    setEnrollment((prev) =>
-                        prev && { ...prev, erl_status: prev.erl_status === "phase_1" ? "phase_2" : "phase_3" }
+                    setEnrollment((prev) => 
+                        prev && { ...prev, erl_status: type === "phase_2" ? "phase_2" : "phase_3" }
                     );
                 }
 
@@ -286,7 +295,6 @@ export default function Course_My() {
                                         <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
                                             {activeTab === "video" ? "Video" : "Guide"} {currentIndex + 1} of {list.length}
                                         </span>
-
                                         {activeTab === "pdf" && !doneFiles.includes(current.id) && (
                                             <button onClick={() => handleUpdate_enrollment('progress', current.id)} disabled={isLoading}
                                                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-white ${
@@ -399,7 +407,7 @@ export default function Course_My() {
                             <div className="min-w-0">
                                 <h3 className="text-lg font-bold leading-tight text-gray-900">{course.crs_title}</h3>
                                 <span className="mt-1 inline-block rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
-                                    {course.crs_category}
+                                    {course.category?.cat_name}
                                 </span>
                             </div>
                         </div>
@@ -505,19 +513,44 @@ export default function Course_My() {
                         {/* Placeholder actions for steps 2 and 3. Replace with your real assessment / certificate flow */}
                         {erlStatus === "phase_1" && erlProgress >= 50 && (
                             <button
+                                onClick={() => handleUpdate_enrollment(course.crs_isAssessment == 1 ? "phase_2" : "phase_3")}
+                                disabled={isLoading}
+                                className="cursor-pointer mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-semibold text-white disabled:opacity-60"
+                            >
+                                {course.crs_isAssessment == 1 ? (
+                                    <><ClipboardCheck size={16} /> Take Assessment</>
+                                ) : (
+                                    <><Award size={16} /> Get Certificate</>
+                                )}
+                            </button>
+                        )}
+
+                        {/* {erlStatus === "phase_2" && erlProgress < 100 && (
+                            <p className="mt-5 w-full rounded-lg bg-amber-50 py-2 text-center text-sm font-semibold text-amber-700">
+                                Pending assessment
+                            </p>
+                        )} */}
+                        {course.crs_isAssessment == 1 && erlStatus === "phase_2" && erlProgress < 100 && (
+                            <p className="mt-5 w-full rounded-lg bg-amber-50 py-2 text-center text-sm font-semibold text-amber-700">
+                                Pending assessment
+                            </p>
+                        )}
+
+                        {erlStatus === "phase_3" && (
+                            <p className="mt-5 w-full rounded-lg bg-green-100 py-2 text-center text-sm font-semibold text-green-700">
+                                Completed
+                            </p>
+                        )}
+
+                        {/* {erlStatus === "phase_1" && erlProgress >= 50 && (
+                            <button
                                 onClick={() => handleUpdate_enrollment("phase_2")}
                                 disabled={isLoading}
                                 className="cursor-pointer mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-2 text-sm font-semibold text-white disabled:opacity-60"
                             >
                                 <ClipboardCheck size={16} /> Take Assessment
                             </button>
-                        )}
-
-                        {erlStatus === "phase_2" && erlProgress < 100 && (
-                            <p className="mt-5 w-full rounded-lg bg-amber-50 py-2 text-center text-sm font-semibold text-amber-700">
-                                Pending assessment
-                            </p>
-                        )}
+                        )} */}
                        {erlStatus === "phase_2" && erlProgress >= 100 && (
                         <button
                                 onClick={() => handleUpdate_enrollment("phase_3")}
@@ -526,12 +559,6 @@ export default function Course_My() {
                             >
                                 <Award size={16} /> Get Certificate
                             </button>
-                        )}
-
-                        {erlStatus === "phase_3" && (
-                            <p className="mt-5 w-full rounded-lg bg-green-100 py-2 text-center text-sm font-semibold text-green-700">
-                                Completed
-                            </p>
                         )}
                     </Card>
 

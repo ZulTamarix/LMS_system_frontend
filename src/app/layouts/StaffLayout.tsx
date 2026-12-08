@@ -4,12 +4,17 @@ import { LayoutDashboard, Users, BookOpen, Award, FileText, Building2, Settings,
 
 import exibyteLogo from "figma:asset/a4cfe9bd1927990d0a64f23cf7f0aeef602f8fa0.png";
 import api from "../api/axios";
+import { User_type } from "../interfaces/user";
 
 export default function StaffLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [subOpen, setSub_open] = useState(false)
   const [spinner, setSpinner] = useState(false);
+  // user
+  const [user, ] = useState<User_type | null>(() => {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+  });
 
   const handleLogout = async() => {
     try {
@@ -183,8 +188,19 @@ export default function StaffLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
 
           {/* Top Bar */}
-          <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6">
-              {/* Your existing header content */}
+          <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center px-4 md:px-6">
+            <div className="ml-auto flex items-center gap-3">
+                
+                {/* a. label */}
+                <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm">
+                    {user?.usr_name?.charAt(0).toUpperCase()}
+                </div>
+                {/* b. name */}
+                <span className="text-sm font-medium text-gray-700">
+                    {user?.usr_name}
+                </span>
+
+            </div>
           </header>
 
           {/* Page Content */}

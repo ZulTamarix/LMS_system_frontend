@@ -15,7 +15,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 // a. admin
   import Admin_Users from "./pages/admin/Users";
-  import Admin_Courses from "./pages/admin/Courses";
+  import Admin_Courses from "./pages/admin/Course/Courses";
+  import Admin_Category from "./pages/admin/Course/Category";
   import Admin_Assessment from "./pages/admin/Assessment";
   import Admin_Payment from "./pages/admin/Payment";
   import Admin_Reports from "./pages/admin/Reports";
@@ -36,6 +37,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 
 export const router = createBrowserRouter([
+
+
   {
     path: "/login",
     Component: UnifiedLogin,
@@ -63,9 +66,9 @@ export const router = createBrowserRouter([
       { path: "dashboard", Component: Admin_Dashboard },
       { path: "users", Component: Admin_Users },
       { path: "courses", Component: Admin_Courses },
+      { path: "category", Component: Admin_Category },
       { path: "assessment", Component: Admin_Assessment },
       { path: "payments", Component: Admin_Payment },
-      // { path: "certifications", Component: Certifications },
       { path: "reports", Component: Admin_Reports },
       { path: "settings", Component: Settings },
     ],
@@ -122,4 +125,9 @@ export const router = createBrowserRouter([
     path: "/portals",
     Component: PortalSelector,
   },
-]);
+],
+  {
+    basename: "/LMS/"
+  },
+
+);

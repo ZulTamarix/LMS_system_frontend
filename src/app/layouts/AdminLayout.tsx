@@ -1,32 +1,20 @@
 import { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router";
-import {
-  LayoutDashboard,
-  Users,
-  BookOpen,
-  Award,
-  FileText,
-  Building2,
-  Settings,
-  Menu,
-  X,
-  User,
-  LogOut,
-  Search,
-  GraduationCap,
-  UserCheck,
-  IdCard,
-  NotebookText,
-  CreditCard,
-} from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, FileText, X, User, LogOut, NotebookText, CreditCard, ChevronDown, ChevronRight } from "lucide-react";
 import exibyteLogo from "figma:asset/a4cfe9bd1927990d0a64f23cf7f0aeef602f8fa0.png";
 import api from "../api/axios";
+import { User_type } from "../interfaces/user";
 
 export default function AdminLayout() {
   const navigate = useNavigate();
+  const [subOpen, setSub_open] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [spinner, setSpinner] = useState(false);
-
+  // user
+  const [user, ] = useState<User_type | null>(() => {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+  });
+  
   const handleLogout = async() => {
 
       // loading
@@ -45,9 +33,16 @@ export default function AdminLayout() {
   const navItems = [
     { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/admin/users", label: "Users", icon: Users },
-    { path: "/admin/courses", label: "Courses", icon: BookOpen },
+    // { path: "/admin/courses", label: "Courses", icon: BookOpen },
+    {
+      label: "Course",
+      icon: BookOpen,
+      children: [
+        { path: "/admin/courses", label: "Course" },
+        { path: "/admin/category", label: "Category" },
+      ],
+    },
     { path: "/admin/assessment", label: "Assessment", icon: NotebookText },
-    // { path: "/admin/certifications", label: "Certifications", icon: Award },
     { path: "/admin/payments", label: "Payments", icon: CreditCard },
     { path: "/admin/reports", label: "Reports", icon: FileText },
     // { path: "/admin/settings", label: "Settings", icon: Settings },
@@ -86,25 +81,81 @@ export default function AdminLayout() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 overflow-x-hidden overflow-y-auto scrollbar-hide">
           <ul className="space-y-1">
             {navItems.map((item) => (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  end={item.path === "/admin"}
-                  onClick={() => setSidebarOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-                      isActive
-                        ? "bg-[#d97706] text-white"
-                        : "text-white hover:bg-[#1e293b]"
-                    }`
-                  }
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </NavLink>
+              <li key={item.label}>
+                {item.children ? (
+                  <>
+                    {/* Parent Menu */}
+                    <button
+                      onClick={() => setSub_open(!subOpen)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b] ${
+                        item.children.some((child) => location.pathname === child.path)
+                          ? "bg-[#1e293b]"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.label}</span>
+                      </div>
+
+                      {subOpen ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </button>
+
+                    {/* Sub Menu */}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                        subOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <ul className="ml-5 mt-1 pl-4 border-l border-blue-300/30 space-y-1">
+                          {item.children.map((child) => (
+                            <li key={child.path}>
+                              <NavLink
+                                to={child.path}
+                                onClick={() => setSidebarOpen(false)}
+                                className={({ isActive }) =>
+                                  `block px-3 py-2 rounded-lg text-md transition-all duration-200 ${
+                                    isActive
+                                      ? "bg-[#d97706] text-white"
+                                      : "text-blue-100 hover:bg-[#1e293b] hover:text-white"
+                                  }`
+                                }
+                              >
+                                {child.label}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <NavLink
+                    to={item.path}
+                    end={item.path === "/staff"}
+                    onClick={() => setSidebarOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                        isActive
+                          ? "bg-[#d97706] text-white"
+                          : "text-white hover:bg-[#1e293b]"
+                      }`
+                    }
+                  >
+                    <item.icon className="w-5 h-5" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                )}
               </li>
             ))}
           </ul>
@@ -117,8 +168,8 @@ export default function AdminLayout() {
               <User className="w-5 h-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">Admin User</p>
-              <p className="text-xs text-blue-200 truncate">admin@company.com</p>
+              <p className="text-sm font-medium text-white truncate">Staff User</p>
+              <p className="text-xs text-blue-200 truncate">staff@company.com</p>
             </div>
           </div>
           <button onClick={handleLogout} disabled={spinner} className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b] disabled:opacity-50 disabled:cursor-not-allowed">
@@ -132,8 +183,19 @@ export default function AdminLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
 
           {/* Top Bar */}
-          <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6">
-              {/* Your existing header content */}
+          <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center px-4 md:px-6">
+            <div className="ml-auto flex items-center gap-3">
+                
+                {/* a. label */}
+                <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm">
+                    {user?.usr_name?.charAt(0).toUpperCase()}
+                </div>
+                {/* b. name */}
+                <span className="text-sm font-medium text-gray-700">
+                    {user?.usr_name}
+                </span>
+
+            </div>
           </header>
 
           {/* Page Content */}

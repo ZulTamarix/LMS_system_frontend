@@ -51,7 +51,7 @@ export default function Course_My() {
               }
             })
             .then((response) => {
-                // console.log('response  = ',response.data.data)
+                console.log('response  = ',response.data.data)
                 setDatabase_course(response.data.data);
             })
             .catch((error) => {
@@ -80,7 +80,7 @@ export default function Course_My() {
                 renderAction={(data) => {
                     const progress = Math.min(100, Math.max(0, Number(data.enrollment?.erl_progress) || 0));
                     const isCompleted = data.enrollment?.erl_status == "phase_3";
-                    const isFree = data.crs_isPaid == 0;
+                    const isFree = data.crs_type == 'free';
 
                     return (
                         <>

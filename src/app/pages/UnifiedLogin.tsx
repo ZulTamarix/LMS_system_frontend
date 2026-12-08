@@ -19,19 +19,36 @@ export default function UnifiedLogin() {
     const [activeTab, setActiveTab] = useState<LoginType>("staff");
     
     // Admin state
-    const [adminEmail, setAdminEmail] = useState("test");
-    const [adminPassword, setAdminPassword] = useState("abc123");
+    const [adminEmail, setAdminEmail] = useState("");
+    const [adminPassword, setAdminPassword] = useState("");
     const [adminError, setAdminError] = useState("");
     const [showAdminPassword, setShowAdminPassword] = useState(false);
     
     // Staff state
-    const [staffEmail, setStaffEmail] = useState("test");
-    const [staffPassword, setStaffPassword] = useState("abc123");
+    const [staffEmail, setStaffEmail] = useState("");
+    const [staffPassword, setStaffPassword] = useState("");
     const [showStaffPassword, setShowStaffPassword] = useState(false);
 
+    // Loading
 
-    const handleRegister = (e: React.FormEvent) => {
-      
+    const handleRegister = async () => {
+      // loading
+      setSpinner(true)
+
+      // CREATE data
+      try {
+          await api.post(`/user`, user);
+          alert('User registered ✅')
+      }
+      catch(error) {
+          alert('Error ❌')
+          console.error('Error:', error); // use only to remove warning on vscode
+          // console.error('Response status:', error.response?.data);
+      }
+      finally {
+          setSpinner(false)
+          setType('login')
+      }
     };
 
   // #endregion
@@ -76,10 +93,33 @@ export default function UnifiedLogin() {
             setSpinner(false)
 
         }
-        catch(error) {
-            // console.error('Error:', error.response.data); // use only to remove warning on vscode
+        catch (error: any) {
+            console.log(error.response.data);
+
+            if (error.response) {
+                alert(error.response.data.message);
+            }
+        }
+        finally {
+          setSpinner(false)
         }
     };
+    
+    // check whether email is valid or not
+    const isValidEmail = (email: string) => {
+        return email === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    };
+    const isValidPassword = (password2: string) => {
+        return user.usr_password === password2;
+    };
+    const checking =
+                    spinner ||
+                    !isValidEmail(user.usr_email) ||
+                    !isValidPassword(password2) ||
+                    password2 === '' ||
+                    Object.values(user).some(value => value === "");
+
+
   // #endregion
 
 
@@ -89,6 +129,7 @@ export default function UnifiedLogin() {
 
           {/* Card */} 
           <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+
             {/* Logo & Title */}
             <div className="text-center pt-8 px-8 pb-6">
               <div className="flex justify-center mb-4">
@@ -286,7 +327,7 @@ export default function UnifiedLogin() {
                   {/* Staff Login Form */}
                   {activeTab === "staff" && (
                     <>
-                      <form onSubmit={handleRegister} className="space-y-5">
+                      <div className="space-y-5">
                         
                         <div className="space-y-4">
                             {/* for all role */}
@@ -310,6 +351,11 @@ export default function UnifiedLogin() {
                                 value={user.usr_email}
                                 onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
                             />
+                            {user.usr_email && !isValidEmail(user.usr_email) && (
+                                <p className="text-red-500 text-sm">
+                                    Please enter a valid email address.
+                                </p>
+                            )}
               
                             <Field
                                 label="Company"
@@ -338,15 +384,20 @@ export default function UnifiedLogin() {
                                 value={password2}
                                 onChange={(e) => setPassword2( e.target.value )}
                                 type="password"
-                            />
+                            />   
+                            {password2 && !isValidPassword(password2) && (
+                                <p className="text-red-500 text-sm">
+                                    Passwords do not match.
+                                </p>
+                            )}
                         </div>
 
-                        <button type="submit" className="cursor-pointer w-full py-3 bg-gradient-to-r from-[#d97706] to-[#ea580c] text-white rounded-lg font-medium hover:from-[#ea580c] hover:to-[#d97706] transition-all shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2">
+                        <button disabled={checking} onClick={handleRegister} className={`w-full py-3 text-white rounded-lg font-medium flex items-center justify-center gap-2 ${checking? 'cursor-not-allowed bg-gray-300' : 'cursor-pointer  bg-gradient-to-r from-[#d97706] to-[#ea580c] hover:from-[#ea580c] hover:to-[#d97706]  transition-all shadow-lg shadow-orange-500/30'}`}>
                           <UserPlusIcon className="w-5 h-5" />
                           Create Account
                         </button>
-                      </form>
-
+                        
+                      </div>
                       
                         <p className="text-center text-sm mt-3">
                             Already have an account?{" "}

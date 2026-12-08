@@ -208,11 +208,12 @@ export default function Assessment() {
 
                 api.get(`/course`, {
                     params: {
-                        switch: 'admin'
+                        switch: 'admin',
+                        extra: 'crs_isAssessment'
                     }
                 })
                 .then((response) => {
-                    // console.log('response  = ',response.data.data)
+                    console.log('response  = ',response.data.data)
                     setDatabase_course(response.data.data);
                     setAssessment ((prev) => ({
                         ...prev,

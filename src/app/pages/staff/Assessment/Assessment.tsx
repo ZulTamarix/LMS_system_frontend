@@ -215,12 +215,12 @@ export default function Dashboard() {
                                                 <div className="mt-auto pt-4">
                                                     <button
                                                         onClick={() => handleOpen_assessment(row)}
-                                                        disabled={row.payment?.pym_status === 'pending'}
+                                                        disabled={row.payment?.pym_status === 'pending' || isPassed}
                                                         className={` text-white inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                                                                 canStart
                                                                     ? 'cursor-pointer bg-blue-800 hover:opacity-90'
                                                                     : isPassed
-                                                                        ? 'cursor-pointer bg-emerald-600'
+                                                                        ? 'cursor-not-allowed bg-emerald-600'
                                                                         : attempt === 0
                                                                             ? row.payment?.pym_status === 'pending' 
                                                                                 ? 'cursor-not-allowed bg-rose-500'
@@ -235,13 +235,15 @@ export default function Dashboard() {
                                                         : isPassed       ? 'Already passed'
                                                         : isActive       ? 'Start assessment'
                                                         :                  'Not available'} */}
-                                                        {attempt === 0
-                                                            ? row.payment?.pym_status === 'pending'
-                                                                ? 'Pending payment'
-                                                                : 'Failed'
-                                                            : isActive
-                                                                ? 'Start assessment'
-                                                                : 'Not available'}
+                                                        {isPassed
+                                                            ? 'Already passed'
+                                                            : attempt === 0
+                                                                ? row.payment?.pym_status === 'pending'
+                                                                    ? 'Pending payment'
+                                                                    : 'Failed'
+                                                                : isActive
+                                                                    ? 'Start assessment'
+                                                                    : 'Not available'}
                                                     </button>
                                                 </div>
                                             </>

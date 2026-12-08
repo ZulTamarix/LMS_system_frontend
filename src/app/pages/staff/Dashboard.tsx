@@ -114,7 +114,7 @@ export default function Dashboard() {
           },
         })
         .then((response) => {
-          // console.log('data = ',response.data.data)
+          console.log('data = ',response.data.data)
           setDatabase_dashboard(response.data.data);
         })
         .catch((error) => {
@@ -169,7 +169,7 @@ export default function Dashboard() {
       ];
       const total = rows.reduce((sum, r) => sum + r.value, 0);
       return { rows, total };
-    }, []);
+    }, [databaseDashboard]);
 
   // #endregion
 
@@ -375,8 +375,7 @@ export default function Dashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-slate-900">{c.crs_title}</p>
                     <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {/* {c.crs_category} · Added {timeAgo(c.created_date).toLowerCase()} */}
-                      {c.crs_category} 
+                      {c.category || ''} 
                     </p>
                   </div>
 

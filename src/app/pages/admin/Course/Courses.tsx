@@ -1,7 +1,7 @@
 import { Search, Filter, Plus, Clock, Users, X, FileText, BookOpen, Video, Upload, Trash2, Edit2, GripVertical, Globe, Landmark, Leaf, Gift } from "lucide-react";
-import { Badge } from "../../components/ui/badge";
+import { Badge } from "../../../components/ui/badge";
 import { useCallback, useEffect, useState } from "react";
-import { Course_type } from "../../interfaces/course";
+import { Course_type } from "../../../interfaces/course";
 
 const courses = [
   { id: 1, title: "Battery Replacement SOP", category: "Mandatory", duration: "20 mins", enrolled: 450, completion: 92, status: "Active", description: "Step-by-step battery installation & safety handling", modules: 4, videos: 6, quizzes: 3, instructor: "John Smith", lastUpdated: "2024-02-15" },
@@ -11,19 +11,20 @@ const courses = [
   { id: 5, title: "Customer Handling & Upselling", category: "Skills", duration: "15 mins", enrolled: 340, completion: 82, status: "Active", description: "Handling stressed customers + upsell premium batteries", modules: 4, videos: 6, quizzes: 3, instructor: "David Kim", lastUpdated: "2024-02-18" },
 ];
 
-import Table, { type Column } from "../../components/ui_2nd/Table";
-import Grid from "../../components/ui_2nd/Grid";
-import Form from "../../components/ui_2nd/Form";
-import Field from "../../components/ui_2nd/Field";
-import Button from "../../components/ui_2nd/Button";
-import Searchbar from "../../components/ui_2nd/Searchbar";
-import SplitPanel from "../../components/ui_2nd/SplitPanel";
-import Alert from "../../components/ui_2nd/Alert";
+import Table, { type Column } from "../../../components/ui_2nd/Table";
+import Grid from "../../../components/ui_2nd/Grid";
+import Form from "../../../components/ui_2nd/Form";
+import Field from "../../../components/ui_2nd/Field";
+import Button from "../../../components/ui_2nd/Button";
+import Searchbar from "../../../components/ui_2nd/Searchbar";
+import SplitPanel from "../../../components/ui_2nd/SplitPanel";
+import Alert from "../../../components/ui_2nd/Alert";
 
-import api, { api_file_newTab } from "../../api/axios";
+import api, { api_file_newTab } from "../../../api/axios";
 
-import { File_type } from "../../interfaces/file";
-import PageHeader from "../../components/ui_2nd/PageHeader";
+import { File_type } from "../../../interfaces/file";
+import PageHeader from "../../../components/ui_2nd/PageHeader";
+import { Category_type } from "../../../interfaces/category";
 
 export default function Courses() {
   
@@ -43,15 +44,15 @@ export default function Courses() {
     const [course, setCourse] = useState<Course_type>({
       id: 0,
       crs_title: "",
-      crs_code: "",
-      crs_category: "",
+      crs_code: "1",
+      crs_cat_id: 0,
       crs_description: "",
       crs_thumbnail: null,
-      crs_type: "",
-      crs_isPaid: 0,
+      crs_type: "free",
       crs_price: 0,
       crs_duration: 0,
       crs_status: "active",
+      crs_isAssessment: 1
     });
     const [previewImage, setPreview_image] = useState<string | null>(null);
 
@@ -82,15 +83,15 @@ export default function Courses() {
               setCourse ({
                 id: 0,
                 crs_title: "",
-                crs_code: "",
-                crs_category: "",
+                crs_code: "1",
+                crs_cat_id: databaseCategory[0]?.id || 0,
                 crs_description: "",
                 crs_thumbnail: null,
-                crs_type: "",
-                crs_isPaid: 0,
+                crs_type: "free",
                 crs_price: 0,
                 crs_duration: 0,
                 crs_status: "active",
+                crs_isAssessment: 1
               })
               setPreview_image(null)
           }
@@ -115,6 +116,16 @@ export default function Courses() {
           }
       }, [formFile])
 
+    // rest price to 0 if 'crs_type == free'
+    useEffect(() => {
+        if(course.crs_type == 'free') {
+            setCourse((prev) => ({
+                ...prev,
+                crs_price: 0
+            }))
+        }
+    },[course.crs_type])
+
   //#endregion
 
 
@@ -123,6 +134,7 @@ export default function Courses() {
     // READ course
       useEffect(() => {
           fetchData_course()
+          fetchData_category()
       }, [])
 
     // #region a) -> Course
@@ -136,16 +148,16 @@ export default function Courses() {
 
               formData.append('crs_title', course.crs_title);
               formData.append('crs_code', course.crs_code);
-              formData.append('crs_category', course.crs_category);
+              formData.append('crs_cat_id', String(course.crs_cat_id));
               formData.append('crs_description', course.crs_description);
 
               formData.append('crs_thumbnail', course.crs_thumbnail!);
 
               formData.append('crs_type', course.crs_type);
-              formData.append('crs_isPaid', String(course.crs_isPaid));
               formData.append('crs_price', String(course.crs_price));
               formData.append('crs_duration', String(course.crs_duration));
               formData.append('crs_status', course.crs_status);
+              formData.append('crs_isAssessment', String(course.crs_isAssessment));
 
               await api.post('/course', formData);
               // await api.post(`/course`, course);
@@ -172,13 +184,13 @@ export default function Courses() {
 
                 formData.append('crs_title', course.crs_title);
                 formData.append('crs_code', course.crs_code);
-                formData.append('crs_category', course.crs_category);
+                formData.append('crs_cat_id', String(course.crs_cat_id));
                 formData.append('crs_description', course.crs_description);
                 formData.append('crs_type', course.crs_type);
-                formData.append('crs_isPaid', String(course.crs_isPaid));
                 formData.append('crs_price', String(course.crs_price));
                 formData.append('crs_duration', String(course.crs_duration));
                 formData.append('crs_status', course.crs_status);
+                formData.append('crs_isAssessment', String(course.crs_isAssessment));
               
                 // Only upload if user selected a new file
                 if (previewImage) {
@@ -365,7 +377,7 @@ export default function Courses() {
 
   // #region 4) --> database
 
-      // fetch course
+      // a. fetch course
       const [databaseCourse, setDatabase_course] = useState<Course_type[]>([])
       const fetchData_course = useCallback(() => {
           
@@ -378,7 +390,7 @@ export default function Courses() {
             }
           })
           .then((response) => {
-              // console.log('response  = ',response.data.data)
+              console.log('response  = ',response.data.data)
               setDatabase_course(response.data.data);
           })
           .catch((error) => {
@@ -388,6 +400,31 @@ export default function Courses() {
               setSpinner(false)
           })
       }, []);
+      
+    // b. fetch category
+    const [databaseCategory, setDatabase_category] = useState<Category_type[]>([])
+    const fetchData_category = useCallback(() => {
+        
+        // loading
+        setSpinner(true)
+
+        api.get(`/category`)
+        .then((response) => {
+            // console.log('response  = ',response.data.data)
+            console.log('hai = ',response.data.data[0].id)
+            setDatabase_category(response.data.data);
+            setCourse((prev) => ({
+                ...prev,
+                crs_cat_id: response.data.data[0].id
+            }))
+        })
+        .catch((error) => {
+            console.error('Error fetching:', error);
+        })
+        .finally(() => {
+            setSpinner(false)
+        })
+    }, []);
       
       // tableTitle
       const tableTitle_course: Column<Course_type>[] = [
@@ -405,9 +442,9 @@ export default function Courses() {
           },
           {
               key: "3",
-              header: "Type",
+              header: "Category",
               render: (row) => 
-                <span>{row.crs_type}</span>
+                <span>{row.category?.cat_name}</span>
           },
           {
               key: "4",
@@ -420,7 +457,7 @@ export default function Courses() {
               header: "Price",
               render: (row) => (
                 <>
-                  {row.crs_isPaid == 0 ? (
+                  {row.crs_type == 'free' ? (
                     <span className="py-1 px-2 rounded-full bg-green-100 text-green-600">Free plan</span>
                   ) : (
                     <span>{`RM${Number(row.crs_price || 0).toLocaleString('en-MY', { minimumFractionDigits: 2 })}`}</span>
@@ -570,7 +607,7 @@ export default function Courses() {
             String(data.crs_price).toLowerCase().includes(search) ||
             data.crs_status.toLowerCase().includes(search) ||
             data.crs_code.toLowerCase().includes(search) ||
-            data.crs_category.toLowerCase().includes(search)
+            data.category?.cat_name.toLowerCase().includes(search)
           )
       })
   //#endregion
@@ -657,93 +694,109 @@ export default function Courses() {
                 <div className="space-y-4">
                     {/* for all role */}
                     <Grid className="md:grid-cols-2">
-                    <Field
-                        label="Upload Thumbnail"
-                        type="file"
-                        // accept=".pdf,video/*"
-                        onChange={(e) => {
-                            const file = (e.target as HTMLInputElement).files?.[0];
-                            if (file) {
-                                setPreview_image(URL.createObjectURL(file));
-                                setCourse({  ...course, crs_thumbnail: file });
-                            }
-                        }}
-                        required
-                    />
-                    {previewImage && (
-                        <div className="mt-3">
-                            <img
-                                src={previewImage}
-                                alt="Poster preview"
-                                className="object-cover rounded-lg border"
-                            />
-                        </div>
-                    )}
-                    </Grid>
-                    <Field
-                        label="Title"
-                        placeholder="Enter title"
-                        value={course.crs_title}
-                        onChange={(e) => setCourse({ ...course, crs_title: e.target.value })}
-                    />
-                    <Grid className="md:grid-cols-2">
-                    <Field
-                        label="Code"
-                        placeholder="Enter course code"
-                        value={course.crs_code}
-                        onChange={(e) => setCourse({ ...course, crs_code: e.target.value })}
-                    />
-                    <Field
-                        label="Category"
-                        placeholder="Enter category"
-                        value={course.crs_category}
-                        onChange={(e) => setCourse({ ...course, crs_category: e.target.value })}
-                    />
+                        <Field
+                            label="Upload Thumbnail"
+                            type="file"
+                            // accept=".pdf,video/*"
+                            onChange={(e) => {
+                                const file = (e.target as HTMLInputElement).files?.[0];
+                                if (file) {
+                                    setPreview_image(URL.createObjectURL(file));
+                                    setCourse({  ...course, crs_thumbnail: file });
+                                }
+                            }}
+                            required
+                        />
+                        <Field
+                            label="Title"
+                            placeholder="Enter a title"
+                            value={course.crs_title}
+                            onChange={(e) => setCourse({ ...course, crs_title: e.target.value })}
+                        />
+                        {previewImage && (
+                            <div className="mt-3">
+                                <img
+                                    src={previewImage}
+                                    alt="Poster preview"
+                                    className="object-cover rounded-lg border"
+                                />
+                            </div>
+                        )}
                     </Grid>
 
                     <Field
                         label="Description"
-                        placeholder="Enter description"
+                        placeholder="Click ENTER for 'bullet point'"
                         value={course.crs_description}
                         onChange={(e) => setCourse({ ...course, crs_description: e.target.value })}
                         type="textarea"
                     />
                     <Grid className="md:grid-cols-2">
 
-                    <Field
-                        label="Price (RM)"
-                        placeholder="Enter price"
-                        value={course?.crs_price || ""}
-                        onChange={(e) => setCourse({ ...course, crs_price: Number(e.target.value) })}
-                        type="number"
-                    />
-                    <Field
-                        label="Duration (Hours)"
-                        placeholder="Enter duration"
-                        value={course?.crs_duration || ""}
-                        onChange={(e) => setCourse({ ...course, crs_duration: Number(e.target.value) })}
-                        type="number"
-                    />
-                    </Grid>
-                    <Grid className="md:grid-cols-2">
+                        <Field
+                            label="Assessment Requirement"
+                            placeholder="Select assessment requirement"
+                            value={course.crs_isAssessment}
+                            onChange={(e) => setCourse({ ...course, crs_isAssessment: Number(e.target.value) })}
+                            type="select"
+                            options={[
+                                { label: 'Required', value: 1 },
+                                { label: 'Optional', value: 0 },
+                            ]}
+                        />
+                        <Field
+                            label="Category"
+                            placeholder="Select a category"
+                            value={course.crs_cat_id}
+                            onChange={(e) => setCourse({ ...course, crs_cat_id: Number(e.target.value) })}
+                            type="select"
+                            options={
+                                databaseCategory?.map((item: Category_type) => ({
+                                    label: item.cat_name,
+                                    value: item.id
+                                }))
+                            }
+                        />
+                        <Field
+                            label="Price (RM)"
+                            placeholder="Enter price"
+                            value={course?.crs_price || 0}
+                            onChange={(e) => setCourse({ ...course, crs_price: Number(e.target.value) })}
+                            type="number"
+                            disabled={course.crs_type == 'free'}
+                        />
+                        <Field
+                            label="Duration (Hours)"
+                            placeholder="Enter duration"
+                            value={course?.crs_duration || 0}
+                            onChange={(e) => setCourse({ ...course, crs_duration: Number(e.target.value) })}
+                            type="number"
+                        />
+                        </Grid>
+                        <Grid className="md:grid-cols-2">
 
-                    <Field
-                        label="Type"
-                        placeholder="Enter course type"
-                        value={course.crs_type}
-                        onChange={(e) => setCourse({ ...course, crs_type: e.target.value })}
-                    />
-                    <Field
-                        label="Status"
-                        placeholder="Enter status"
-                        value={course.crs_status}
-                        onChange={(e) => setCourse({ ...course, crs_status: e.target.value as 'active' | 'inactive' })}
-                        type="select"
-                        options={[
-                            { label: 'Active', value: 'active' },
-                            { label: 'Inactive', value: 'inactive' },
-                        ]}
-                    />
+                        <Field
+                            label="Type"
+                            placeholder="Enter version"
+                            value={course.crs_type}
+                            onChange={(e) => setCourse({ ...course, crs_type: e.target.value as 'paid' | 'free' })}
+                            type="select"
+                            options={[
+                                { label: 'Free', value: 'free' },
+                                { label: 'Paid', value: 'paid' },
+                            ]}
+                        />
+                        <Field
+                            label="Status"
+                            placeholder="Enter status"
+                            value={course.crs_status}
+                            onChange={(e) => setCourse({ ...course, crs_status: e.target.value as 'active' | 'inactive' })}
+                            type="select"
+                            options={[
+                                { label: 'Active', value: 'active' },
+                                { label: 'Inactive', value: 'inactive' },
+                            ]}
+                        />
                     </Grid>
                 </div>
             </Form>
@@ -822,8 +875,9 @@ export default function Courses() {
                         // onChange={}
                         disabled
                     />
+                    </Grid>
 
-                    <Field
+                    {/* <Field
                         label="Required"
                         placeholder="Set requiry status"
                         value={file.fil_isRequired}
@@ -833,7 +887,7 @@ export default function Courses() {
                             { label: 'Yes', value: 1 },
                             { label: 'No',  value: 0 },
                         ]}
-                    />
+                    /> */}
                     <Field
                         label="Status"
                         placeholder="Enter status"
@@ -845,7 +899,6 @@ export default function Courses() {
                             { label: 'Inactive', value: 'inactive' },
                         ]}
                     />
-                    </Grid>
                 </div>
             </Form>
 

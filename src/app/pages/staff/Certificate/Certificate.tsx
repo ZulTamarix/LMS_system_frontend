@@ -121,7 +121,7 @@ export default function Certificate() {
                                     icon: <Award size={28} strokeWidth={1.75} />,
                                     iconColor: "bg-yellow-100 text-yellow-700",
                                     title: row.course?.crs_title,
-                                    subtitle: row.course?.crs_category,
+                                    subtitle: row.course?.category?.cat_name,
 
                                     content: (
                                         <div className="mt-5 grid grid-cols-2 gap-3">

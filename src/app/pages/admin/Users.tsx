@@ -65,6 +65,12 @@ export default function Users() {
                 })
             }
         }, [formUser])
+
+        // check whether email is valid or not
+        const isValidEmail = (email: string) => {
+            return email === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        };
+
     //#endregion
 
 
@@ -167,6 +173,20 @@ export default function Users() {
 
         // tableTitle
         const tableTitle_user: Column<User_type>[] = [
+            
+            {
+                key: "0",
+                header: "Role",
+                render: (row) => (
+                    <>
+                        {row.usr_role == 'user' ? (
+                            <span className="py-1 px-2 rounded-full bg-yellow-100 text-yellow-600">Learner</span>
+                        ) : (
+                            <span className="py-1 px-2 rounded-full bg-purple-100 text-purple-600">Admin</span>
+                        )} 
+                    </>
+                )
+            },
             {
                 key: "1",
                 header: "Name",
@@ -278,7 +298,7 @@ export default function Users() {
             />
 
             {/* Form */}
-            <Form title={crud=='create'? 'Add User':'Edit User'} isOpen={formUser} onClose={() => setForm_user(false)} width="max-w-lg"
+            <Form title={crud=='create'? 'Add User':'Edit User'} isOpen={formUser} onClose={() => setForm_user(false)} width="max-w-2xl"
                 
                 footer={
                     <>
@@ -294,7 +314,7 @@ export default function Users() {
                                 label="Save"
                                 className="w-24"
                                 onClick={handleCreate_user}
-                                disabled={isLoading || Object.values(user).some(value => value === "")}
+                                disabled={isLoading || !isValidEmail(user.usr_email) || Object.values(user).some(value => value === "")}
 
                             />
                         ) : (
@@ -302,7 +322,7 @@ export default function Users() {
                                 label="Update"
                                 className="w-24"
                                 onClick={handleUpdate_user}
-                                disabled={isLoading || Object.values(user).some(value => value === "")}
+                                disabled={isLoading || !isValidEmail(user.usr_email) || Object.values(user).some(value => value === "")}
 
                             />
                         )}
@@ -312,60 +332,88 @@ export default function Users() {
             >
                 <div className="space-y-4">
                     {/* for all role */}
-                    <Field
-                        label="Name"
-                        placeholder="Enter name"
-                        value={user.usr_name}
-                        onChange={(e) => setUser({ ...user, usr_name: e.target.value })}
-                    />
+                    <Grid className="md:grid-cols-2">
+                        <Field
+                            label="Name"
+                            placeholder="Enter name"
+                            value={user.usr_name}
+                            onChange={(e) => setUser({ ...user, usr_name: e.target.value })}
+                        />
+                        <Field
+                            label="Company"
+                            placeholder="Enter company"
+                            value={user.usr_company}
+                            onChange={(e) => setUser({ ...user, usr_company: e.target.value })}
+                        />
+                    </Grid>
 
-                    <Field
-                        label="Phone Number"
-                        placeholder="Enter phone number"
-                        value={user.usr_phoneNo}
-                        onChange={(e) => setUser({ ...user, usr_phoneNo: e.target.value })}
-                    />
+                    <Grid className="md:grid-cols-2">
+                        <Field
+                            label="Phone Number"
+                            placeholder="Enter phone number"
+                            value={user.usr_phoneNo}
+                            onChange={(e) => setUser({ ...user, usr_phoneNo: e.target.value })}
+                        />
 
-                    <Field
-                        label="Email"
-                        placeholder="Enter email"
-                        value={user.usr_email}
-                        onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
-                    />
+                        <Field
+                            label="Email"
+                            placeholder="Enter email"
+                            value={user.usr_email}
+                            onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
+                        />
+                        
+                        {user.usr_email && !isValidEmail(user.usr_email) && (
+                           <>
+                                <div></div>
+                                <p className="text-red-500 text-sm">
+                                    Please enter a valid email address.
+                                </p>
+                            </>
+                        )}
+                    </Grid>
 
-                    <Field
-                        label="Company"
-                        placeholder="Enter company"
-                        value={user.usr_company}
-                        onChange={(e) => setUser({ ...user, usr_company: e.target.value })}
-                    />
+                    <Grid className="md:grid-cols-2">
+                        <Field
+                            label="Username"
+                            placeholder="Enter username"
+                            value={user.usr_username}
+                            onChange={(e) => setUser({ ...user, usr_username: e.target.value })}
+                        />
 
-                    <Field
-                        label="Username"
-                        placeholder="Enter username"
-                        value={user.usr_username}
-                        onChange={(e) => setUser({ ...user, usr_username: e.target.value })}
-                    />
+                        <Field
+                            label="Password"
+                            placeholder="Enter password"
+                            value={user.usr_password}
+                            onChange={(e) => setUser({ ...user, usr_password: e.target.value })}
+                            type="password"
+                        />
+                    </Grid>
 
-                    <Field
-                        label="Password"
-                        placeholder="Enter password"
-                        value={user.usr_password}
-                        onChange={(e) => setUser({ ...user, usr_password: e.target.value })}
-                        type="password"
-                    />
+                    <Grid className="md:grid-cols-2">
+                        <Field
+                            label="Role"
+                            placeholder="Enter role"
+                            value={user.usr_role}
+                            onChange={(e) => setUser({ ...user, usr_role: e.target.value })}
+                            type="select"   
+                            options={[
+                                { label: 'Learner', value: 'user' },
+                                { label: 'Admin', value: 'admin' },
+                            ]}
+                        />
+                        <Field
+                            label="Status"
+                            placeholder="Enter status"
+                            value={user.usr_status}
+                            onChange={(e) => setUser({ ...user, usr_status: e.target.value as 'active' | 'inactive' })}
+                            type="select"   
+                            options={[
+                                { label: 'Active', value: 'active' },
+                                { label: 'Inactive', value: 'inactive' },
+                            ]}
+                        />
+                    </Grid>
 
-                    <Field
-                        label="Status"
-                        placeholder="Enter status"
-                        value={user.usr_status}
-                        onChange={(e) => setUser({ ...user, usr_status: e.target.value as 'active' | 'inactive' })}
-                        type="select"   
-                        options={[
-                            { label: 'Active', value: 'active' },
-                            { label: 'Inactive', value: 'inactive' },
-                        ]}
-                    />
                 </div>
             </Form>
             

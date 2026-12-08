@@ -176,7 +176,8 @@ export default function Assessment_question() {
                 }
             }
             catch (error) {
-                console.error('Error:', error.response.data);
+                console.error('Error:', error);
+                // console.error('Error:', error.response.data);
             }
             finally {
                 setIsLoading(false);
