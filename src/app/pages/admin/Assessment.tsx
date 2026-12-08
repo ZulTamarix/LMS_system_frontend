@@ -72,8 +72,12 @@ export default function Assessment() {
 
         // READ
         useEffect(() => {
-            fetchData_assessment()
-            fetchData_course()
+            
+            const controller = new AbortController();
+            fetchData_assessment(controller.signal)
+            fetchData_course(controller.signal)
+            
+            return () => controller.abort();
         }, [])
 
         // CREATE assessment
@@ -175,33 +179,35 @@ export default function Assessment() {
     // #region 4) --> database
 
         // a. fetch assessment
-        const [databaseAssessment, setDatabase_assessment] = useState<Assessment_type[]>([])
-        const fetchData_assessment = useCallback(() => {
-            
-            // loading
-            setSpinner(true)
+            const [databaseAssessment, setDatabase_assessment] = useState<Assessment_type[]>([])
+            const fetchData_assessment = useCallback((signal?: AbortSignal) => {
+                
+                // loading
+                setSpinner(true)
 
-            api.get(`/assessment`, {
-                params: {
-                    switch: 'admin'
-                }
-            })
-            .then((response) => {
-                // console.log('response  = ',response.data.data)
-                setDatabase_assessment(response.data.data);
-            })
-            .catch((error) => {
-                console.error('Error fetching:', error);
-            })
-            .finally(() => {
-                setSpinner(false)
-            })
-        }, []);
+                api.get(`/assessment`, {
+                    params: {
+                        switch: 'admin'
+                    },
+                    signal: signal
+
+                })
+                .then((response) => {
+                    // console.log('response  = ',response.data.data)
+                    setDatabase_assessment(response.data.data);
+                })
+                .catch((error) => {
+                    console.error('Error fetching:', error);
+                })
+                .finally(() => {
+                    setSpinner(false)
+                })
+            }, []);
 
         
         // b. fetch course
             const [databaseCourse, setDatabase_course] = useState<Course_type[]>([])
-            const fetchData_course = useCallback(() => {
+            const fetchData_course = useCallback((signal?: AbortSignal) => {
                 
                 // loading
                 setSpinner(true)
@@ -210,7 +216,8 @@ export default function Assessment() {
                     params: {
                         switch: 'admin',
                         extra: 'crs_isAssessment'
-                    }
+                    },
+                    signal: signal
                 })
                 .then((response) => {
                     console.log('response  = ',response.data.data)

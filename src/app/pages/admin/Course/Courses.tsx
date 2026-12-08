@@ -133,8 +133,12 @@ export default function Courses() {
 
     // READ course
       useEffect(() => {
-          fetchData_course()
-          fetchData_category()
+        
+        const controller = new AbortController();
+        fetchData_course(controller.signal)
+        fetchData_category(controller.signal)
+        
+        return () => controller.abort();
       }, [])
 
     // #region a) -> Course
@@ -379,7 +383,7 @@ export default function Courses() {
 
       // a. fetch course
       const [databaseCourse, setDatabase_course] = useState<Course_type[]>([])
-      const fetchData_course = useCallback(() => {
+      const fetchData_course = useCallback((signal?: AbortSignal) => {
           
           // loading
           setSpinner(true)
@@ -387,7 +391,8 @@ export default function Courses() {
           api.get(`/course`, {
             params: {
               switch: 'admin',
-            }
+            },
+            signal: signal
           })
           .then((response) => {
               console.log('response  = ',response.data.data)
@@ -403,12 +408,17 @@ export default function Courses() {
       
     // b. fetch category
     const [databaseCategory, setDatabase_category] = useState<Category_type[]>([])
-    const fetchData_category = useCallback(() => {
+    const fetchData_category = useCallback((signal?: AbortSignal) => {
         
         // loading
         setSpinner(true)
 
-        api.get(`/category`)
+        api.get(`/category`, {
+            params: {
+
+            },
+            signal: signal
+        })
         .then((response) => {
             // console.log('response  = ',response.data.data)
             console.log('hai = ',response.data.data[0].id)

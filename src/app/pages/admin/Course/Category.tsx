@@ -58,7 +58,10 @@ export default function Category() {
 
         // READ category
         useEffect(() => {
-            fetchData_category()
+            const controller = new AbortController();
+            fetchData_category(controller.signal)
+            
+            return () => controller.abort();
         }, [])
 
         // CREATE category
@@ -133,12 +136,17 @@ export default function Category() {
 
         // fetch category
         const [databaseCategory, setDatabase_category] = useState<Category_type[]>([])
-        const fetchData_category = useCallback(() => {
+        const fetchData_category = useCallback((signal?: AbortSignal) => {
             
             // loading
             setSpinner(true)
 
-            api.get(`/category`)
+            api.get(`/category`, {
+                params: {
+
+                },
+                signal: signal
+            })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
                 setDatabase_category(response.data.data);

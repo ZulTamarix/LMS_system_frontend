@@ -72,7 +72,7 @@ export default function Dashboard() {
 
         //  fetch assessment
         const [databaseAssessment, setDatabase_assessment] = useState<Assessment_type[]>([]);
-        const fetchData_assessment = useCallback(() => {
+        const fetchData_assessment = useCallback((signal?: AbortSignal) => {
             
             // loading
             setSpinner(true)
@@ -81,7 +81,8 @@ export default function Dashboard() {
                 params: {
                     usr_id: user?.id,
                     switch: 'staff'
-                }
+                },
+                signal: signal
             })
             .then((response) => {
                 // console.log('data = ',response.data.data)
@@ -96,7 +97,10 @@ export default function Dashboard() {
         }, [user?.id]);
 
         useEffect(() => {
-            fetchData_assessment();
+            const controller = new AbortController();
+            fetchData_assessment(controller.signal)
+            
+            return () => controller.abort();
         }, [fetchData_assessment]);
 
     //#endregion

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Award, CalendarDays, ChevronRight, Hash } from "lucide-react";
 import { useNavigate } from "react-router";
 
@@ -53,14 +53,35 @@ export default function Certificate() {
 
 
     // #region 3) --> database
-        useEffect(() => {
+
+        const fetchData_certificate = useCallback((signal?: AbortSignal) => {
+
+            // loading
             setSpinner(true)
 
-            api.get(`/enrollment/${user?.id || 0}`)
-            .then((response) => setDatabase_enrollment(response.data.data))
-            .catch((error) => console.error('Error fetching:', error))
-            .finally(() => setSpinner(false))
+            api.get(`/enrollment/${user?.id || 0}`, {
+                params: {
+
+                },
+                signal: signal
+            })
+            .then((response) => {
+                setDatabase_enrollment(response.data.data)
+            })
+            .catch((error) => {
+                console.error('Error fetching:', error);
+            })
+            .finally(() => {
+              setSpinner(false)
+            })
         }, [user?.id]);
+
+        useEffect(() => {
+            const controller = new AbortController();
+            fetchData_certificate(controller.signal)
+           
+            return () => controller.abort();
+        }, [fetchData_certificate]);
     //#endregion
 
 

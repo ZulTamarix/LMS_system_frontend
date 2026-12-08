@@ -37,7 +37,7 @@ export default function Course_My() {
 
         // fetch course
         const [databaseCourse, setDatabase_course] = useState<Course_type[]>([])
-        const fetchData_course = useCallback(() => {
+        const fetchData_course = useCallback((signal?: AbortSignal) => {
 
             // loading
             setSpinner(true)
@@ -48,7 +48,8 @@ export default function Course_My() {
 
                 extra: 'myself',
                 switch: 'staff',
-              }
+              },
+              signal: signal
             })
             .then((response) => {
                 console.log('response  = ',response.data.data)
@@ -63,7 +64,10 @@ export default function Course_My() {
         }, []);
 
         useEffect(() => {
-            fetchData_course()
+            const controller = new AbortController();
+            fetchData_course(controller.signal)
+           
+            return () => controller.abort();
         }, [])
     //#endregion
 

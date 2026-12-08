@@ -132,10 +132,15 @@ export default function User() {
 
         // fetch user
         const [databaseUser, setDatabase_user] = useState<User_type>()
-        const fetchData_user = useCallback(() => {
+        const fetchData_user = useCallback((signal?: AbortSignal) => {
             
 
-            api.get(`/user/${selectedUser?.id}`)
+            api.get(`/user/${selectedUser?.id}`, {
+                params: {
+
+                },
+                signal: signal
+            })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
                 setDatabase_user(response.data.data);
@@ -145,7 +150,10 @@ export default function User() {
             })
         }, []);
         useEffect(() => {
-            fetchData_user()
+            const controller = new AbortController();
+            fetchData_user(controller.signal)
+            
+            return () => controller.abort();
         }, [])
         
         //#endregion

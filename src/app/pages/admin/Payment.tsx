@@ -27,7 +27,7 @@ export default function Payment() {
 
         // fetch payment
         const [databasePayment, setDatabase_payment] = useState<Enrollment_type[]>([])
-        const fetchData_payment = useCallback(() => {
+        const fetchData_payment = useCallback((signal?: AbortSignal) => {
 
             // loading
             setSpinner(true)
@@ -35,7 +35,8 @@ export default function Payment() {
             api.get(`/payment`, {
               params: {
                 switch: 'admin',
-              }
+              },
+              signal: signal
             })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
@@ -50,7 +51,10 @@ export default function Payment() {
         }, []);
 
         useEffect(() => {
-            fetchData_payment()
+            const controller = new AbortController();
+            fetchData_payment(controller.signal)
+            
+            return () => controller.abort();
         }, [])
 
       // tableTitle

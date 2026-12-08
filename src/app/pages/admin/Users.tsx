@@ -78,7 +78,10 @@ export default function Users() {
 
         // READ user
         useEffect(() => {
-            fetchData_user()
+            const controller = new AbortController();
+            fetchData_user(controller.signal)
+            
+            return () => controller.abort();
         }, [])
 
         // CREATE user
@@ -153,12 +156,17 @@ export default function Users() {
 
         // fetch user
         const [databaseUser, setDatabase_user] = useState<User_type[]>([])
-        const fetchData_user = useCallback(() => {
+        const fetchData_user = useCallback((signal?: AbortSignal) => {
             
             // loading
             setSpinner(true)
 
-            api.get(`/user`)
+            api.get(`/user`, {
+                params: {
+
+                },
+                signal: signal
+            })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
                 setDatabase_user(response.data.data);

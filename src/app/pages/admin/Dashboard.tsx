@@ -27,7 +27,7 @@ export default function Dashboard() {
 
     // fetch dashboard
     const [databaseDashboard, setDatabase_dashboard] = useState<Dashboard_type>();
-    const fetchData_dashboard = useCallback(() => {
+    const fetchData_dashboard = useCallback((signal?: AbortSignal) => {
       // loading
       setSpinner(true);
 
@@ -36,6 +36,7 @@ export default function Dashboard() {
           params: {
             switch: "admin",
           },
+          signal: signal
         })
         .then((response) => {
           // console.log('response = ',response.data.data)
@@ -50,7 +51,10 @@ export default function Dashboard() {
     }, [user?.id]);
 
     useEffect(() => {
-      fetchData_dashboard();
+      const controller = new AbortController();
+      fetchData_dashboard(controller.signal)
+      
+      return () => controller.abort();
     }, [fetchData_dashboard]);
 
   // #endregion
