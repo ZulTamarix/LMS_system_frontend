@@ -246,7 +246,6 @@ export default function Course_My() {
                                 ))}
                             </div>
                         )}
-
                         <div className="mt-4">
                             {/* Viewer */}
                             {current && activeTab === "video" && (
@@ -256,6 +255,7 @@ export default function Course_My() {
                                     controls
                                     onEnded={handleVideoEnded}
                                     className="aspect-video w-full rounded-xl bg-black shadow-md"
+                                    preload="auto"
                                 />
                             )}
                             {current && activeTab === "pdf" && (

@@ -41,7 +41,7 @@ export default function Certificate() {
     // #endregion
 
 
-    // #region 2) --> method
+    // #region 3) --> method
         const handleOpen_detail = (data: Enrollment_type) => {
             navigate('/staff/certificates/detail', {
                 state: {
@@ -52,7 +52,7 @@ export default function Certificate() {
     // #endregion
 
 
-    // #region 3) --> database
+    // #region 4) --> database
 
         const fetchData_certificate = useCallback((signal?: AbortSignal) => {
 
@@ -85,7 +85,7 @@ export default function Certificate() {
     //#endregion
 
 
-    // #region 4) --> searchbar
+    // #region 5) --> searchbar
         // only enrollments that already have a certificate
         const filteredEnrollment = databaseEnrollment
             .filter((data) => !!data.certificate)

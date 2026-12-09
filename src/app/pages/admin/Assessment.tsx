@@ -102,6 +102,7 @@ export default function Assessment() {
 
         // UPDATE assessment
         const handleUpdate_assessment = async () => {
+            console.log('data = ',assessment)
 
             // loading
             setIsLoading(true)
@@ -124,7 +125,6 @@ export default function Assessment() {
         // DELETE assessment
         const handleDelete_assessment = async () => {
         }
-
         
         // CREATE questions
         const handleCreate_question = async () => {
@@ -146,12 +146,12 @@ export default function Assessment() {
                 setIsLoading(false)
             }
         }
+
         // UPDATE assessment
         const handleUpdate_question = async () => {
 
             // loading
             setIsLoading(true)
-
             // UPDATE data
             try {
                 await api.put(`/question/${assessment.id}`, {
@@ -189,6 +189,7 @@ export default function Assessment() {
                     params: {
                         switch: 'admin'
                     },
+                    signal: signal
 
                 })
                 .then((response) => {
@@ -219,7 +220,7 @@ export default function Assessment() {
                     signal: signal
                 })
                 .then((response) => {
-                    console.log('response  = ',response.data.data)
+                    // console.log('response  = ',response.data.data)
                     setDatabase_course(response.data.data);
                     setAssessment ((prev) => ({
                         ...prev,
@@ -497,7 +498,7 @@ export default function Assessment() {
             </Form>
             
             {/* Form */} {/* Question */}
-            <Form title={crud=='create'? 'Add Question':'Edit Question'} isOpen={formQuestion} onClose={() => setForm_question(false)} width="max-w-6xl"
+            <Form title={crud=='create'? 'Add Question':'Edit Question'} isOpen={formQuestion} onClose={() => setForm_question(false)} width="max-w-3xl"
                 
                 footer={
                     <>

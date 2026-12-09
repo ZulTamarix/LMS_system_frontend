@@ -52,6 +52,7 @@ export default function Users() {
         // reset fieldname everytime form_user closed
         useEffect(() => {
             if(!formUser) {
+                console.log('hao')
                 setUser ({
                     id: 0,
                     usr_role: 'user',
@@ -137,8 +138,20 @@ export default function Users() {
                 await  api.delete(`/user/${user.id}`)
 
                 fetchData_user()
-                setForm_user(false)
                 setIs_alert(false)
+
+                // reset fieldname
+                setUser ({
+                    id: 0,
+                    usr_role: 'user',
+                    usr_name: '',
+                    usr_phoneNo: '',
+                    usr_email: '',
+                    usr_company: '',
+                    usr_username: '',
+                    usr_password: '',
+                    usr_status: 'active',
+                })
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode

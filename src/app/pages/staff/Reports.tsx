@@ -92,7 +92,7 @@ export default function Reports() {
         })
         
         .then((response) => {
-            console.log('data = ',response.data.data)
+            // console.log('data = ',response.data.data)
             if(type == 'excel') {
               generateExcel(`report-${data.type}.xlsx`, response.data.data);
             }

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { Enrollment_type } from "../../../interfaces/enrollment";
 import { ArrowLeft, Award, BookOpen, CalendarDays, CircleCheckBig, Download, Loader2, Share2 } from "lucide-react";
 import Grid from "../../../components/ui_2nd/Grid";
+import { generatePDF_certificate } from "../../../components/export/pdf.service";
 
 
 export default function Certificate_Detail() {
@@ -42,76 +43,14 @@ export default function Certificate_Detail() {
             : "-";
 
         const handleDownload = async () => {
-            if (!certificateRef.current || isDownloading) return;
-
-            // Open tab synchronously to avoid popup blockers
-            const previewTab = window.open("", "_blank");
-
-            if (previewTab) {
-                previewTab.document.title = "Generating certificate...";
-                previewTab.document.body.innerHTML =
-                    "<p style='font-family:sans-serif;padding:24px;color:#475569'>Generating certificate...</p>";
-            }
-
-            setIsDownloading(true);
-
-            try {
-                const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-                    import("html2canvas-pro"),
-                    import("jspdf"),
-                ]);
-
-                const el = certificateRef.current;
-
-                const canvas = await html2canvas(el, {
-                    scale: 2,
-                    backgroundColor: "#ffffff",
-                    useCORS: true,
-                });
-
-                const imgData = canvas.toDataURL("image/png");
-
-                // Always A4 portrait
-                const pdf = new jsPDF({
-                    orientation: "portrait",
-                    unit: "mm",
-                    format: "a4",
-                });
-
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-
-                // Stretch image to fill the entire A4 page
-                pdf.addImage(
-                    imgData,
-                    "PNG",
-                    0,
-                    0,
-                    pageWidth,
-                    pageHeight
-                );
-
-                // Generate PDF blob
-                const blob = pdf.output("blob");
-                const url = URL.createObjectURL(blob);
-
-                if (previewTab) {
-                    previewTab.location.href = url;
-                } else {
-                    pdf.save(`Certificate-${certificateNo}.pdf`);
-                }
-
-                // Release memory later
-                setTimeout(() => URL.revokeObjectURL(url), 60_000);
-
-            } catch (err) {
-                console.error(err);
-                previewTab?.close();
-                alert("Failed to generate the PDF. Please try again.");
-            } finally {
-                setIsDownloading(false);
-            }
-        };
+           generatePDF_certificate({
+            name: enrollment?.user?.usr_name ?? 'No name',
+            company: enrollment?.user?.usr_company,
+            courseTitle,
+            completedDate,
+            certificateNo
+        })
+        }
 
         const handleShare = async () => {
             const shareData = {
@@ -197,6 +136,7 @@ export default function Certificate_Detail() {
                 <div className="p-3 print:p-3">
                     <article ref={certificateRef} className="overflow-hidden rounded-2xl border-2 border-orange-500 bg-white shadow-lg [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
 
+                        {/* Header */}
                         <header className="relative flex flex-col items-center overflow-hidden bg-gradient-to-br from-blue-800 via-blue-900 to-slate-950 px-6 py-8 text-center text-white">
                             {/* Header texture */}
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0">

@@ -427,7 +427,6 @@ export default function Courses() {
         })
         .then((response) => {
             // console.log('response  = ',response.data.data)
-            console.log('hai = ',response.data.data[0].id)
             setDatabase_category(response.data.data);
             setCourse((prev) => ({
                 ...prev,
@@ -711,9 +710,9 @@ export default function Courses() {
                     {/* for all role */}
                     <Grid className="md:grid-cols-2">
                         <Field
-                            label="Upload Thumbnail"
+                            label="Upload Thumbnail (JPG, JPEG)"
                             type="file"
-                            // accept=".pdf,video/*"
+                            accept=".jpg,.jpeg"
                             onChange={(e) => {
                                 const file = (e.target as HTMLInputElement).files?.[0];
                                 if (file) {
@@ -854,9 +853,10 @@ export default function Courses() {
                     
                     <Grid className="md:grid-cols-2">
                     <Field
-                        label="Upload File"
+                        label="Upload File (PDF, MP4)"
                         type="file"
-                        accept=".pdf,video/*"
+                        // accept=".pdf,video/*"
+                        accept=".pdf,.mp4"
                         onChange={handleFileChange}
                         required
                     />

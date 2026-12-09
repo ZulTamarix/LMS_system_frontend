@@ -117,8 +117,13 @@ export default function Category() {
                 await  api.delete(`/category/${category.id}`)
 
                 fetchData_category()
-                setForm_category(false)
                 setIs_alert(false)
+
+                // reset fieldname
+                setCategory ({
+                    id: 0,
+                    cat_name: ''
+                })
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode
