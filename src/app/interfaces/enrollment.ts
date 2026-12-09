@@ -13,5 +13,5 @@ export interface Enrollment_type {
     certificate?: Certificate_type;
     course?: Course_type;
     user?: User_type;
-    payment?: Payment_type;
+    payments?: Payment_type[];
 }

@@ -163,7 +163,7 @@ export default function AdminLayout() {
 
         {/* Bottom Section */}
         <div className="p-4 border-t border-[#1e293b] space-y-2">
-          <div className="flex items-center gap-3 px-3 py-2">
+          {/* <div className="flex items-center gap-3 px-3 py-2">
             <div className="w-8 h-8 bg-[#d97706] rounded-full flex items-center justify-center">
               <User className="w-5 h-5 text-white" />
             </div>
@@ -171,7 +171,7 @@ export default function AdminLayout() {
               <p className="text-sm font-medium text-white truncate">Staff User</p>
               <p className="text-xs text-blue-200 truncate">staff@company.com</p>
             </div>
-          </div>
+          </div> */}
           <button onClick={handleLogout} disabled={spinner} className="cursor-pointer w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-white hover:bg-[#1e293b] disabled:opacity-50 disabled:cursor-not-allowed">
             <LogOut className="w-5 h-5" />
             <span>Logout</span>

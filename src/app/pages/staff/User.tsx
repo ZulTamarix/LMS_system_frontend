@@ -81,7 +81,7 @@ export default function User() {
 
     // #region 1) --> useState
 
-        const [selectedUser, ] = useState<User_type | null>(() => {
+        const [selectedUser, setSelected_user ] = useState<User_type | null>(() => {
             return JSON.parse(localStorage.getItem('user') || 'null');
         });
         
@@ -99,21 +99,25 @@ export default function User() {
         const handleStartEdit = () => {
 
             // copy current values into the draft so the inputs start pre-filled
-            setDraft(databaseUser);
+            setDraft(selectedUser ?? undefined);
             setIsEditing(true);
         };
 
         const handleSave = async () => {
             // TODO: send `draft` to your API and update `user`
-            // console.log('data = ',draft)
 
             // loading
             setIsLoading(true)
 
             // UPDATE data
             try {
-                await api.put(`/user/${selectedUser?.id}`, draft);
+                await api.put(`/user/${selectedUser?.id}`, selectedUser);
+                alert('Please refresh the page to load the updated user information.');
+
                 fetchData_user()
+
+                // refresh page
+                // window.location.reload();
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode
@@ -131,9 +135,7 @@ export default function User() {
     // #region 4) --> database
 
         // fetch user
-        const [databaseUser, setDatabase_user] = useState<User_type>()
         const fetchData_user = useCallback((signal?: AbortSignal) => {
-            
 
             api.get(`/user/${selectedUser?.id}`, {
                 params: {
@@ -143,7 +145,14 @@ export default function User() {
             })
             .then((response) => {
                 // console.log('response  = ',response.data.data)
-                setDatabase_user(response.data.data);
+
+                // Renew user in localStorage
+                localStorage.setItem('user', JSON.stringify(response.data.data));
+
+                // Renew token
+                if (response.data.token) {
+                    localStorage.setItem('token', response.data.token);
+                }
             })
             .catch((error) => {
                 console.error('Error fetching:', error);
@@ -208,11 +217,8 @@ export default function User() {
 
                     {/* Avatar */}
                     <div className="mt-6">
-                        <div
-                            className="flex h-32 w-32 items-center justify-center rounded-full bg-[#0a1f7a] text-5xl font-bold text-white"
-                            aria-label={`${databaseUser?.usr_name} avatar`}
-                        >
-                            {getInitials(databaseUser?.usr_name)}
+                        <div className="flex h-32 w-32 items-center justify-center rounded-full bg-[#0a1f7a] text-5xl font-bold text-white" aria-label={`${selectedUser?.usr_name} avatar`}>
+                            {getInitials(selectedUser?.usr_name)}
                         </div>
                     </div>
 
@@ -222,10 +228,10 @@ export default function User() {
                             <ProfileRow
                                 key={field.key}
                                 field={field}
-                                value={databaseUser?.[field.key] ?? ""}
+                                value={selectedUser?.[field.key] ?? ""}
                                 editing={isEditing}
                                 onChange={(v) =>
-                                    setDatabase_user((prev) =>
+                                    setSelected_user((prev) =>
                                         prev ? { ...prev, [field.key]: v } : prev
                                     )
                                 }

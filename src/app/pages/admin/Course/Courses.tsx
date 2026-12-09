@@ -52,7 +52,7 @@ export default function Courses() {
       crs_price: 0,
       crs_duration: 0,
       crs_status: "active",
-      crs_isAssessment: 1
+      crs_isAssessment: 0
     });
     const [previewImage, setPreview_image] = useState<string | null>(null);
 
@@ -70,7 +70,7 @@ export default function Courses() {
         fil_size: 0,
         fil_duration: 0,
         fil_isRequired: 1,
-        fil_status: "active",
+        fil_status: "inactive",
     });
 
   // #endregion
@@ -90,8 +90,8 @@ export default function Courses() {
                 crs_type: "free",
                 crs_price: 0,
                 crs_duration: 0,
-                crs_status: "active",
-                crs_isAssessment: 1
+                crs_status: "inactive",
+                crs_isAssessment: 0
               })
               setPreview_image(null)
           }
@@ -121,7 +121,13 @@ export default function Courses() {
         if(course.crs_type == 'free') {
             setCourse((prev) => ({
                 ...prev,
-                crs_price: 0
+                crs_price: 0,
+            }))
+        }
+        else if(course.crs_type == 'paid') {
+            setCourse((prev) => ({
+                ...prev,
+                crs_isAssessment: 1
             }))
         }
     },[course.crs_type])
@@ -494,7 +500,7 @@ export default function Courses() {
               align: "center",
               render: (row) => (
                 <div className="flex gap-3">
-                    <button onClick={(e) => { e.stopPropagation(); setFile((prev) => ({ ...prev, fil_crs_id: row.id })); setForm_file(true); setCrud('create') }} className="inline-flex items-center gap-1 border border-blue-400 text-blue-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                    <button disabled={row.crs_status == 'active'} onClick={(e) => { e.stopPropagation(); setFile((prev) => ({ ...prev, fil_crs_id: row.id })); setForm_file(true); setCrud('create') }} className={`${row.crs_status == 'inactive' ? ' cursor-pointer  border border-blue-400 text-blue-400': 'cursor-not-allowed border border-gray-500'} inline-flex items-center gap-1 p-1 px-2 text-sm rounded-md`}>
                         <Plus/> Add Material
                     </button>
                     <a
@@ -558,7 +564,7 @@ export default function Courses() {
                       {row.fil_isRequired ? (
                           <span className="py-1 px-2 rounded-full bg-green-100 text-green-600">Required</span>
                       ) : (
-                          <span className="py-1 px-2 rounded-full bg-slate-100 text-slate-600">Optional</span>
+                          <span className="py-1 px-2 rounded-full bg-slate-100 text-slate-600">Not required</span>
                       )} 
                   </>
               )
@@ -750,9 +756,10 @@ export default function Courses() {
                             onChange={(e) => setCourse({ ...course, crs_isAssessment: Number(e.target.value) })}
                             type="select"
                             options={[
-                                { label: 'Required', value: 1 },
-                                { label: 'Optional', value: 0 },
+                                { label: 'Yes', value: 1 },
+                                { label: 'No', value: 0 },
                             ]}
+                            disabled={course.crs_type == 'paid'}
                         />
                         <Field
                             label="Category"
@@ -782,8 +789,6 @@ export default function Courses() {
                             onChange={(e) => setCourse({ ...course, crs_duration: Number(e.target.value) })}
                             type="number"
                         />
-                        </Grid>
-                        <Grid className="md:grid-cols-2">
 
                         <Field
                             label="Type"

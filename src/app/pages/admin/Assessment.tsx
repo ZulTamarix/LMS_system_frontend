@@ -189,7 +189,6 @@ export default function Assessment() {
                     params: {
                         switch: 'admin'
                     },
-                    signal: signal
 
                 })
                 .then((response) => {

@@ -3,6 +3,7 @@ import { Assessment_type } from "./assessment";
 export interface Payment_type {
     id: number;
     pym_erl_id: number;
+    pym_asm_id: number;
     pym_price: number;
     pym_status: 'pending' | 'paid' | 'cancelled';
     pym_reason: 'Course enrollment' | 'Assessment retake';

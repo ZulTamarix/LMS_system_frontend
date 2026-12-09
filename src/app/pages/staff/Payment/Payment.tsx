@@ -79,41 +79,36 @@ export default function Payment() {
         const [user, ] = useState<User_type | null>(() => {
             return JSON.parse(localStorage.getItem('user') || 'null');
         });
-        // form
-        const [payment, setPayment] = useState<Payment_type>();
 
     // #endregion
 
 
     // #region 3) --> method
-        const handelUpdate_payment = async(data: Enrollment_type) => {
+        const handleUpdate_payment = async(data: Enrollment_type, payment: Payment_type) => {
 
-            // loading
             setIsLoading(true)
 
-            // UPDATE data
             try {
-                if (data.payment?.pym_reason == 'Course enrollment') {
-                    await api.put(`/payment/${data.payment?.id}`, {
+                if (payment.pym_reason == 'Course enrollment') {
+                    await api.put(`/payment/${payment.id}`, {
                         erl_id: data.id,
                         erl_crs_id: data.course?.id,
-
                         switch: 'enrollment'
                     });
                 }
-                else if (data.payment?.pym_reason == 'Assessment retake') {
-                    await api.put(`/payment/${data.payment?.id}`, {
+                else if (payment.pym_reason == 'Assessment retake') {
+                    await api.put(`/payment/${payment.id}`, {
                         erl_id: data.id,
-                        erl_asm_id: data.payment.assessment?.id,
-
+                        erl_asm_id: payment.assessment?.id,
                         switch: 'retake'
                     });
                 }
+
                 fetchData_payment()
             }
             catch(error) {
-                console.error('Error:', error); // use only to remove warning on vscode
-                // console.error('Response status:', error.response?.data);
+                console.error('Error:', error);
+                // console.error('Error:', error.response.data);
             }
             finally {
                 setIsLoading(false)
@@ -140,7 +135,7 @@ export default function Payment() {
               signal: signal
             })
             .then((response) => {
-                // console.log('response  = ',response.data.data)
+                console.log('response  = ',response.data.data)
                 setDatabase_payment(response.data.data);
             })
             .catch((error) => {
@@ -149,7 +144,7 @@ export default function Payment() {
             .finally(() => {
               setSpinner(false)
             })
-        }, []);
+        }, [user?.id]);
 
         useEffect(() => {
             const controller = new AbortController();
@@ -167,14 +162,16 @@ export default function Payment() {
 
             return (
                 data.course?.crs_title?.toLowerCase().includes(search) ||
-                data.payment?.pym_reason?.toLowerCase().includes(search) ||
-                data.payment?.pym_status?.toLowerCase().includes(search) ||
-                String(data.payment?.pym_price).toLowerCase().includes(search) ||
+                data.payments?.some(payment =>
+                    payment.pym_reason?.toLowerCase().includes(search) ||
+                    payment.pym_status?.toLowerCase().includes(search) ||
+                    String(payment.pym_price).toLowerCase().includes(search)
+                ) ||
                 String(data.course?.crs_price).toLowerCase().includes(search)
             )
         })
-    //#endregion
 
+    //#endregion
 
     return (
         <div className="space-y-6">
@@ -210,57 +207,58 @@ export default function Payment() {
                         {!spinner && filteredPayment.length > 0 && (
                             <CardBase
                                 columns={3}
-                                items={filteredPayment.map((row) => {
-                                    const reason = REASON[row.payment?.pym_reason as keyof typeof REASON] ?? REASON_FALLBACK;
-                                    const done = DONE[row.payment?.pym_status as keyof typeof DONE];
-                                    const isPaid = row.payment?.pym_status === "paid";
-                                    const ReasonIcon = reason.icon;
-                                    const ActionIcon = done?.icon ?? CreditCard;
+                                items={filteredPayment.flatMap((row) =>
+                                    (row.payments ?? []).map((payment) => {
+                                        const reason = REASON[payment.pym_reason as keyof typeof REASON] ?? REASON_FALLBACK;
+                                        const done = DONE[payment.pym_status as keyof typeof DONE];
+                                        const ReasonIcon = reason.icon;
+                                        const ActionIcon = done?.icon ?? CreditCard;
 
-                                    return {
-                                        id: row.id,
-                                        header: reason.label,
-                                        headerColor: reason.band,
-                                        icon: <ReasonIcon size={28} strokeWidth={1.75} />,
-                                        iconColor: reason.tile,
-                                        title: row.course?.crs_title,
-                                        subtitleLabel: row.payment?.assessment?.asm_title,
-                                        subtitleLabel_color: reason.labelColor,
+                                        return {
+                                            id: payment.id,
+                                            header: reason.label,
+                                            headerColor: reason.band,
+                                            icon: <ReasonIcon size={28} strokeWidth={1.75} />,
+                                            iconColor: reason.tile,
+                                            title: row.course?.crs_title,
+                                            subtitleLabel: payment.assessment?.asm_title,
+                                            subtitleLabel_color: reason.labelColor,
 
-                                        content: (
-                                            <div className="mt-5 grid grid-cols-2 gap-3">
-                                                <CardInfo
-                                                    icon={Receipt}
-                                                    label="Due"
-                                                    data={formatMoney(row.course?.crs_price)}
-                                                />
+                                            content: (
+                                                <div className="mt-5 grid grid-cols-2 gap-3">
+                                                    <CardInfo
+                                                        icon={Receipt}
+                                                        label="Due"
+                                                        data={formatMoney(payment.pym_asm_id? payment.assessment?.asm_price_retake : row.course?.crs_price)}
+                                                    />
 
-                                                <CardInfo
-                                                    icon={CreditCard}
-                                                    label="Paid"
-                                                    data={formatMoney(row.payment?.pym_price)}
-                                                />
-                                            </div>
-                                        ),
+                                                    <CardInfo
+                                                        icon={CreditCard}
+                                                        label="Paid"
+                                                        data={formatMoney(payment.pym_price)}
+                                                    />
+                                                </div>
+                                            ),
 
-                                        action: (
-                                            <button
-                                                disabled={!!done || isLoading}
-                                                onClick={() => handelUpdate_payment(row)}
-                                                className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-all ${
-                                                    done
-                                                        ? `cursor-not-allowed ${done.style}`
-                                                        : isLoading
-                                                            ? "cursor-not-allowed bg-gray-300 text-gray-500 opacity-60"
-                                                            : `cursor-pointer text-white ${reason.button}`
-                                                }`}
-                                            >
-                                                <ActionIcon size={18} />
-                                                {done?.label ?? "Pay now"}
-                                            </button>
-                                        ),
-                                    };
-                                })}
+                                            action: (
+                                                <button
+                                                    disabled={!!done || isLoading}
+                                                    onClick={() => handleUpdate_payment(row, payment)}
+                                                    className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-all ${
+                                                        done
+                                                            ? `cursor-not-allowed ${done.style}`
+                                                            : isLoading
+                                                                ? "cursor-not-allowed bg-gray-300 text-gray-500 opacity-60"
+                                                                : `cursor-pointer text-white ${reason.button}`
+                                                    }`}
+                                                >
+                                                    <ActionIcon size={18} />
+                                                    {done?.label ?? "Pay now"}
+                                                </button>
+                                            ),
+                                        };
+                                    })
+                                )}
                             />
                         )}
 

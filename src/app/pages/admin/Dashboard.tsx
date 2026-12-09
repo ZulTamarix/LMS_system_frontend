@@ -124,7 +124,7 @@ export default function Dashboard() {
       <Grid className="lg:grid-cols-3">
         <div className="col-span-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-5 text-base font-semibold text-slate-900">
-            Yearly Revenue
+            Course progress
           </h2>
 
           <BarChart_Horizontal data={databaseDashboard?.admin.course || []} x_label="Total Learners" y_label="Courses"/>
