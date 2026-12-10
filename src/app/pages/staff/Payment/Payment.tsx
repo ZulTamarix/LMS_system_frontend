@@ -135,14 +135,15 @@ export default function Payment() {
               signal: signal
             })
             .then((response) => {
-                // console.log('response  = ',response.data.data)
+                console.log('response  = ',response.data.data)
                 setDatabase_payment(response.data.data);
             })
             .catch((error) => {
                 console.error('Error fetching:', error);
             })
             .finally(() => {
-              setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
             })
         }, [user?.id]);
 

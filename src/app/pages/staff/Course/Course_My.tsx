@@ -59,7 +59,8 @@ export default function Course_My() {
                 console.error('Error fetching:', error.response.data);
             })
             .finally(() => {
-                setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
             })
         }, []);
 

@@ -1,4 +1,5 @@
 import { Assessment_type } from "./assessment";
+import { Enrollment_type } from "./enrollment";
 
 export interface Payment_type {
     id: number;
@@ -12,5 +13,6 @@ export interface Payment_type {
     pym_payment_date: string;
     pym_payment_time: string;
 
-    assessment?: Assessment_type
+    assessment?: Assessment_type;
+    enrollment?: Enrollment_type
 }

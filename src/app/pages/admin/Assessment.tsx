@@ -200,7 +200,8 @@ export default function Assessment() {
                     console.error('Error fetching:', error);
                 })
                 .finally(() => {
-                    setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
                 })
             }, []);
 
@@ -231,7 +232,8 @@ export default function Assessment() {
                     console.error('Error fetching:', error);
                 })
                 .finally(() => {
-                    setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
                 })
             }, []);
         
@@ -288,13 +290,13 @@ export default function Assessment() {
                     <>
                         {row?.questions?.length? (
                             <>
-                                <button onClick={() => { setAssessment(row); setQuestions(row?.questions || []); setForm_question(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                                <button onClick={() => { setAssessment(row); setQuestions(row?.questions || []); setForm_question(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                                     Edit
                                 </button>
                             </>
                         ) : (
                             <>
-                                <button className="border border-blue-400 text-blue-400 p-1 px-2 text-sm rounded-md cursor-pointer"
+                                <button className="border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md cursor-pointer"
                                     onClick={() => {
                                         setAssessment(row);
                                         setForm_question(true);
@@ -329,11 +331,11 @@ export default function Assessment() {
                 align: "center",
                 render: (row) => (
                     <div className="flex gap-3">
-                        <button onClick={() => { setAssessment(row); setForm_assessment(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                        <button onClick={() => { setAssessment(row); setForm_assessment(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                             Edit
                         </button>
                         
-                        <button onClick={() => { setAssessment(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                        <button onClick={() => { setAssessment(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                             Delete
                         </button>
                     </div>

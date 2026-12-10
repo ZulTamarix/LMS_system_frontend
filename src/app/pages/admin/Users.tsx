@@ -188,7 +188,8 @@ export default function Users() {
                 console.error('Error fetching:', error);
             })
             .finally(() => {
-                setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
             })
         }, []);
 
@@ -252,11 +253,11 @@ export default function Users() {
                 align: "center",
                 render: (row) => (
                     <div className="flex gap-3">
-                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                             Edit
                         </button>
                         
-                        <button onClick={() => { setUser(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                        <button onClick={() => { setUser(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                             Delete
                         </button>
                     </div>

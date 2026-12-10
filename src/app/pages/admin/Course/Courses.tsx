@@ -70,7 +70,7 @@ export default function Courses() {
         fil_size: 0,
         fil_duration: 0,
         fil_isRequired: 1,
-        fil_status: "inactive",
+        fil_status: "active",
     });
 
   // #endregion
@@ -90,7 +90,7 @@ export default function Courses() {
                 crs_type: "free",
                 crs_price: 0,
                 crs_duration: 0,
-                crs_status: "inactive",
+                crs_status: "active",
                 crs_isAssessment: 0
               })
               setPreview_image(null)
@@ -408,7 +408,8 @@ export default function Courses() {
               console.error('Error fetching:', error);
           })
           .finally(() => {
-              setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
           })
       }, []);
       
@@ -437,7 +438,8 @@ export default function Courses() {
             console.error('Error fetching:', error);
         })
         .finally(() => {
-            setSpinner(false)
+            if (!signal?.aborted) 
+                setSpinner(false);
         })
     }, []);
       
@@ -499,7 +501,7 @@ export default function Courses() {
               align: "center",
               render: (row) => (
                 <div className="flex gap-3">
-                    <button disabled={row.crs_status == 'active'} onClick={(e) => { e.stopPropagation(); setFile((prev) => ({ ...prev, fil_crs_id: row.id })); setForm_file(true); setCrud('create') }} className={`${row.crs_status == 'inactive' ? ' cursor-pointer  border border-blue-400 text-blue-400': 'cursor-not-allowed border border-gray-500'} inline-flex items-center gap-1 p-1 px-2 text-sm rounded-md`}>
+                    <button onClick={(e) => { e.stopPropagation(); setFile((prev) => ({ ...prev, fil_crs_id: row.id })); setForm_file(true); setCrud('create') }} className={`cursor-pointer border border-blue-400 text-blue-400 hover:bg-blue-100 inline-flex items-center gap-1 p-1 px-2 text-sm rounded-md`}>
                         <Plus/> Add Material
                     </button>
                     <a
@@ -507,16 +509,16 @@ export default function Courses() {
                         onClick={(e) => e.stopPropagation()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 border border-blue-400 text-blue-400 font-medium p-1 px-2 text-sm rounded-md cursor-pointer"
+                        className="inline-flex items-center gap-1 border border-blue-400 text-blue-400 hover:bg-blue-100 font-medium p-1 px-2 text-sm rounded-md cursor-pointer"
                     >
                         {/* View Material */}
                         View Thumbnail
                     </a>
-                    <button onClick={(e) => {  e.stopPropagation(); setCourse(row); setForm_course(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                    <button onClick={(e) => {  e.stopPropagation(); setCourse(row); setForm_course(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                         Edit
                     </button>
                     
-                    <button onClick={(e) => {  e.stopPropagation(); setCourse(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                    <button onClick={(e) => {  e.stopPropagation(); setCourse(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                         Delete
                     </button>
                 </div>
@@ -591,16 +593,16 @@ export default function Courses() {
                       href={`${api_file_newTab}/${row.fil_file}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block border border-blue-400 text-blue-400 font-medium p-1 px-2 text-sm rounded-md cursor-pointer"
+                      className="inline-block border border-blue-400 text-blue-400 hover:bg-blue-100 font-medium p-1 px-2 text-sm rounded-md cursor-pointer"
                   >
                       {/* View Material */}
                       View Material
                   </a>
-                  <button onClick={(e) => {  e.stopPropagation(); setFile(row); setForm_file(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                  <button onClick={(e) => {  e.stopPropagation(); setFile(row); setForm_file(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                       Edit
                   </button>
                   
-                  <button onClick={(e) => {  e.stopPropagation(); setFile(row); setIs_alert(true) }} className="border border-red-400 text-red-400 p-1 px-2 text-sm rounded-md cursor-pointer">
+                  <button onClick={(e) => {  e.stopPropagation(); setFile(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
                       Delete
                   </button>
                 </div>

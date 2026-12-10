@@ -4,6 +4,7 @@ import { Assessment_type } from "../../../interfaces/assessment";
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, Clock, CheckCircle2, ShieldCheck, Leaf, XCircle, RotateCcw, LockKeyhole } from "lucide-react";
 import api from "../../../api/axios";
 import Alert from "../../../components/ui_2nd/Alert";
+import { User_type } from "../../../interfaces/user";
 
 
 // #region 0) --> config

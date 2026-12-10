@@ -84,14 +84,15 @@ export default function Course_All() {
               signal: signal
             })
             .then((response) => {
-                // console.log('response  = ',response.data.data)
+                console.log('response  = ',response.data.data)
                 setDatabase_course(response.data.data);
             })
             .catch((error) => {
                 console.error('Error fetching:', error);
             })
             .finally(() => {
-              setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
             })
         }, []);
 

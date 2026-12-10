@@ -72,7 +72,8 @@ export default function Certificate() {
                 console.error('Error fetching:', error);
             })
             .finally(() => {
-              setSpinner(false)
+                if (!signal?.aborted) 
+                    setSpinner(false);
             })
         }, [user?.id]);
 
