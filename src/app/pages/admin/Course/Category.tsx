@@ -1,4 +1,4 @@
-import { Search, Filter, Plus, MoreVertical, X, Eye } from "lucide-react";
+import { Search, Filter, Plus, MoreVertical, X, Eye, SquarePen, Trash2 } from "lucide-react";
 import { Badge } from "../../../components/ui/badge";
 import { useCallback, useEffect, useState } from "react";
 import { Category_type } from "../../../interfaces/category";
@@ -14,6 +14,7 @@ import Alert from "../../../components/ui_2nd/Alert";
 
 import api from "../../../api/axios";
 import PageHeader from "../../../components/ui_2nd/PageHeader";
+import axios from "axios";
 
 
 export default function Category() {
@@ -110,6 +111,7 @@ export default function Category() {
         // DELETE category
         const handleDelete_category = async () => {
             
+            // loading
             setIsLoading(true)
 
             // DELETE data
@@ -120,14 +122,20 @@ export default function Category() {
                 setIs_alert(false)
 
                 // reset fieldname
-                setCategory ({
-                    id: 0,
-                    cat_name: ''
-                })
+                setForm_category(true)
+                setTimeout(() => {
+                    setForm_category(false)
+                }, 0)
             }
             catch(error) {
-                console.error('Error:', error); // use only to remove warning on vscode
-                // console.error('Response status:', error.response?.data);
+                if (axios.isAxiosError(error)) {
+                    if (!error.response?.data?.isDeleted) {
+                        alert(error.response?.data?.message)
+                    }
+                }
+                else {
+                    console.error('Response status:', error)
+                }
             }
             finally {
                 setIsLoading(false)
@@ -180,12 +188,14 @@ export default function Category() {
                 align: "center",
                 render: (row) => (
                     <div className="flex gap-3">
-                        <button onClick={() => { setCategory(row); setForm_category(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Edit
+                        <button onClick={() => { setCategory(row); setForm_category(true); setCrud('view') }} className="border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            <Eye size={18}/>
                         </button>
-                        
+                        <button onClick={() => { setCategory(row); setForm_category(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            <SquarePen size={18}/>
+                        </button>
                         <button onClick={() => { setCategory(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Delete
+                            <Trash2 size={18}/>
                         </button>
                     </div>
                 )
@@ -247,12 +257,15 @@ export default function Category() {
                 
                 footer={
                     <>
-                        <Button
-                            label="Cancel"
-                            className="w-24"
-                            onClick={() => setForm_category(false)}
-                            disabled={isLoading}
-                        />
+                        {crud != 'view' && (
+
+                            <Button
+                                label="Cancel"
+                                className="w-24"
+                                onClick={() => setForm_category(false)}
+                                disabled={isLoading}
+                            />
+                        )}
 
                         {crud == 'create' ? (
                             <Button
@@ -262,7 +275,8 @@ export default function Category() {
                                 disabled={isLoading || Object.values(category).some(value => value === "")}
 
                             />
-                        ) : (
+                        ) :
+                        crud == 'edit' ? (
                             <Button
                                 label="Update"
                                 className="w-24"
@@ -270,6 +284,9 @@ export default function Category() {
                                 disabled={isLoading || Object.values(category).some(value => value === "")}
 
                             />
+                        ) : (
+                            <>
+                            </>
                         )}
 
                     </>
@@ -281,6 +298,7 @@ export default function Category() {
                         placeholder="Enter name for category"
                         value={category.cat_name}
                         onChange={(e) => setCategory({ ...category, cat_name: e.target.value })}
+                        disabled={crud == 'view'}
                     />
                 </div>
             </Form>

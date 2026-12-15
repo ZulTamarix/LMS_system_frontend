@@ -1,4 +1,4 @@
-import { Search, Filter, Plus, MoreVertical, X, Eye } from "lucide-react";
+import { Search, Filter, Plus, MoreVertical, X, Eye, SquarePen, Trash2 } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
 import { useCallback, useEffect, useState } from "react";
 import { User_type } from "../../interfaces/user";
@@ -141,17 +141,10 @@ export default function Users() {
                 setIs_alert(false)
 
                 // reset fieldname
-                setUser ({
-                    id: 0,
-                    usr_role: 'user',
-                    usr_name: '',
-                    usr_phoneNo: '',
-                    usr_email: '',
-                    usr_company: '',
-                    usr_username: '',
-                    usr_password: '',
-                    usr_status: 'active',
-                })
+                setForm_user(true)
+                setTimeout(() => {
+                    setForm_user(false)
+                }, 0)
             }
             catch(error) {
                 console.error('Error:', error); // use only to remove warning on vscode
@@ -253,12 +246,14 @@ export default function Users() {
                 align: "center",
                 render: (row) => (
                     <div className="flex gap-3">
-                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Edit
+                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('view') }} className="border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            <Eye size={18}/>
                         </button>
-                        
+                        <button onClick={() => { setUser(row); setForm_user(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
+                            <SquarePen size={18}/>
+                        </button>
                         <button onClick={() => { setUser(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Delete
+                            <Trash2 size={18}/>
                         </button>
                     </div>
                 )
@@ -324,12 +319,14 @@ export default function Users() {
                 
                 footer={
                     <>
-                        <Button
-                            label="Cancel"
-                            className="w-24"
-                            onClick={() => setForm_user(false)}
-                            disabled={isLoading}
-                        />
+                        {crud != 'view' && (
+                            <Button
+                                label="Cancel"
+                                className="w-24"
+                                onClick={() => setForm_user(false)}
+                                disabled={isLoading}
+                            />
+                        )}
 
                         {crud == 'create' ? (
                             <Button
@@ -339,7 +336,8 @@ export default function Users() {
                                 disabled={isLoading || !isValidEmail(user.usr_email) || Object.values(user).some(value => value === "")}
 
                             />
-                        ) : (
+                        ) :
+                        crud == 'edit' ? (
                             <Button
                                 label="Update"
                                 className="w-24"
@@ -347,6 +345,9 @@ export default function Users() {
                                 disabled={isLoading || !isValidEmail(user.usr_email) || Object.values(user).some(value => value === "")}
 
                             />
+                        ) : (
+                            <>
+                            </>
                         )}
 
                     </>
@@ -360,12 +361,14 @@ export default function Users() {
                             placeholder="Enter name"
                             value={user.usr_name}
                             onChange={(e) => setUser({ ...user, usr_name: e.target.value })}
+                            disabled={crud == 'view'}
                         />
                         <Field
                             label="Company"
                             placeholder="Enter company"
                             value={user.usr_company}
                             onChange={(e) => setUser({ ...user, usr_company: e.target.value })}
+                            disabled={crud == 'view'}
                         />
                     </Grid>
 
@@ -375,6 +378,7 @@ export default function Users() {
                             placeholder="Enter phone number"
                             value={user.usr_phoneNo}
                             onChange={(e) => setUser({ ...user, usr_phoneNo: e.target.value })}
+                            disabled={crud == 'view'}
                         />
 
                         <Field
@@ -382,6 +386,7 @@ export default function Users() {
                             placeholder="Enter email"
                             value={user.usr_email}
                             onChange={(e) => setUser({ ...user, usr_email: e.target.value })}
+                            disabled={crud == 'view'}
                         />
                         
                         {user.usr_email && !isValidEmail(user.usr_email) && (
@@ -400,6 +405,7 @@ export default function Users() {
                             placeholder="Enter username"
                             value={user.usr_username}
                             onChange={(e) => setUser({ ...user, usr_username: e.target.value })}
+                            disabled={crud == 'view'}
                         />
 
                         <Field
@@ -408,6 +414,7 @@ export default function Users() {
                             value={user.usr_password}
                             onChange={(e) => setUser({ ...user, usr_password: e.target.value })}
                             type="password"
+                            disabled={crud == 'view'}
                         />
                     </Grid>
 
@@ -422,6 +429,7 @@ export default function Users() {
                                 { label: 'Learner', value: 'user' },
                                 { label: 'Admin', value: 'admin' },
                             ]}
+                            disabled={crud == 'view'}
                         />
                         <Field
                             label="Status"
@@ -433,6 +441,7 @@ export default function Users() {
                                 { label: 'Active', value: 'active' },
                                 { label: 'Inactive', value: 'inactive' },
                             ]}
+                            disabled={crud == 'view'}
                         />
                     </Grid>
 

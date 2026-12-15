@@ -1,4 +1,4 @@
-import { Search, Filter, Plus, Clock, Users, X, FileText, BookOpen, Video, Upload, Trash2, Edit2, GripVertical, Globe, Landmark, Leaf, Gift, EyeIcon } from "lucide-react";
+import { Search, Filter, Plus, Clock, Users, X, FileText, BookOpen, Video, Upload, Trash2, Edit2, GripVertical, Globe, Landmark, Leaf, Gift, EyeIcon, Eye, SquarePen, CirclePlus } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
 import { useCallback, useEffect, useState } from "react";
 import { Assessment_type } from "../../interfaces/assessment";
@@ -39,8 +39,8 @@ export default function Assessment() {
             asm_title: "",
             asm_question_total: 1,
             asm_question_required: 1,
-            asm_timeLimit: 0,
-            asm_price_retake: 0,
+            asm_timeLimit: 1,
+            asm_price_retake: 1,
             asm_status: "active",
         });
         const [formQuestion, setForm_question] = useState(false)
@@ -59,8 +59,8 @@ export default function Assessment() {
                     asm_title: "",
                     asm_question_total: 1,
                     asm_question_required: 1,
-                    asm_timeLimit: 0,
-                    asm_price_retake: 0,
+                    asm_timeLimit: 1,
+                    asm_price_retake: 1,
                     asm_status: "active",
                 })
             }
@@ -124,6 +124,30 @@ export default function Assessment() {
         
         // DELETE assessment
         const handleDelete_assessment = async () => {
+                    
+            // loading
+            setIsLoading(true)
+
+            // DELETE data
+            try {
+                await  api.delete(`/assessment/${assessment.id}`)
+
+                fetchData_assessment()
+                setIs_alert(false)
+
+                // reset fieldname
+                setForm_assessment(true)
+                setTimeout(() => {
+                    setForm_assessment(false)
+                }, 0)
+            }
+            catch(error) {
+                console.error('Error:', error); // use only to remove warning on vscode
+                // console.error('Response status:', error.response?.data);
+            }
+            finally {
+                setIsLoading(false)
+            }
         }
         
         // CREATE questions
@@ -205,7 +229,6 @@ export default function Assessment() {
                 })
             }, []);
 
-        
         // b. fetch course
             const [databaseCourse, setDatabase_course] = useState<Course_type[]>([])
             const fetchData_course = useCallback((signal?: AbortSignal) => {
@@ -288,15 +311,22 @@ export default function Assessment() {
                 align: "center",
                 render: (row) => (
                     <>
-                        {row?.questions?.length? (
+                        {row.course?.crs_isPublish == 1 ? (
+                            <>
+                                <button onClick={() => { setAssessment(row); setQuestions(row?.questions || []); setForm_question(true); setCrud('view') }} className="border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md cursor-pointer">
+                                    <Eye size={18}/>
+                                </button>
+                            </>
+                        ) : 
+                        row?.questions?.length? (
                             <>
                                 <button onClick={() => { setAssessment(row); setQuestions(row?.questions || []); setForm_question(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                                    Edit
+                                    <SquarePen size={18}/>
                                 </button>
                             </>
                         ) : (
                             <>
-                                <button className="border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md cursor-pointer"
+                                <button className="border border-green-400 text-green-400 hover:bg-green-100 p-1 px-2 text-sm rounded-md cursor-pointer"
                                     onClick={() => {
                                         setAssessment(row);
                                         setForm_question(true);
@@ -317,7 +347,7 @@ export default function Assessment() {
 
                                     }}
                                 >
-                                    Add
+                                    <CirclePlus size={18}/>
                                 </button>
                             </>
                         )}
@@ -331,12 +361,17 @@ export default function Assessment() {
                 align: "center",
                 render: (row) => (
                     <div className="flex gap-3">
-                        <button onClick={() => { setAssessment(row); setForm_assessment(true); setCrud('edit') }} className="border border-amber-400 text-amber-400 hover:bg-amber-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Edit
+                        <button onClick={() => { setAssessment(row); setForm_assessment(true); setCrud('view') }} className="cursor-pointer border border-blue-400 text-blue-400 hover:bg-blue-100 p-1 px-2 text-sm rounded-md">
+                            {/* View */}
+                            <Eye size={18}/>
                         </button>
-                        
-                        <button onClick={() => { setAssessment(row); setIs_alert(true) }} className="border border-red-400 text-red-400 hover:bg-red-100 p-1 px-2 text-sm rounded-md cursor-pointer">
-                            Delete
+                        <button onClick={() => { setAssessment(row); setForm_assessment(true); setCrud('edit') }} disabled={row.course?.crs_isPublish == 1} className={`${row.course?.crs_isPublish==1? 'cursor-not-allowed border border-gray-400 text-gray-400' : ' cursor-pointer border border-amber-400 text-amber-400 hover:bg-amber-100'} p-1 px-2 text-sm rounded-md`}>
+                            {/* Edit */}
+                            <SquarePen size={18}/>
+                        </button>
+                        <button onClick={() => { setAssessment(row); setIs_alert(true) }} disabled={row.course?.crs_isPublish == 1} className={`${row.course?.crs_isPublish==1? 'cursor-not-allowed border border-gray-400 text-gray-400' : ' cursor-pointer border border-red-400 text-red-400 hover:bg-red-100'} p-1 px-2 text-sm rounded-md`}>
+                            {/* Delete */}
+                            <Trash2 size={18}/>
                         </button>
                     </div>
                 )
@@ -379,7 +414,7 @@ export default function Assessment() {
                 </button>
             </div>
 
-                
+            {/* Table   */}
             <SplitPanel
                 content_1={
                 <>
@@ -404,12 +439,14 @@ export default function Assessment() {
                 
                 footer={
                     <>
-                        <Button
-                            label="Cancel"
-                            className="w-24"
-                            onClick={() => setForm_assessment(false)}
-                            disabled={isLoading}
-                        />
+                        {crud != 'view' && (
+                            <Button
+                                label="Cancel"
+                                className="w-24"
+                                onClick={() => setForm_assessment(false)}
+                                disabled={isLoading}
+                            />
+                        )}
 
                         {crud == 'create' ? (
                             <Button
@@ -419,7 +456,8 @@ export default function Assessment() {
                                 disabled={isLoading || Object.values(assessment).some(value => value === "")}
 
                             />
-                        ) : (
+                        ) : 
+                        crud == 'edit' ? (
                             <Button
                                 label="Update"
                                 className="w-24"
@@ -427,6 +465,9 @@ export default function Assessment() {
                                 disabled={isLoading || Object.values(assessment).some(value => value === "")}
 
                             />
+                        ) : (
+                            <>
+                            </>
                         )}
 
                     </>
@@ -446,12 +487,14 @@ export default function Assessment() {
                                 value: item.id
                             }))
                         }
+                        disabled={crud == 'view'}
                     />
                     <Field
                         label="Title"
                         placeholder="Enter title"
                         value={assessment.asm_title}
                         onChange={(e) => setAssessment({ ...assessment, asm_title: e.target.value })}
+                        disabled={crud == 'view'}
                     />
                     <Grid className="md:grid-cols-2">
                         <Field
@@ -460,6 +503,7 @@ export default function Assessment() {
                             value={String(assessment.asm_timeLimit)}
                             onChange={(e) => setAssessment({ ...assessment, asm_timeLimit: Number(e.target.value) })}
                             type="number"
+                            disabled={crud == 'view'}
                         />
                         <Field
                             label="Retake price"
@@ -467,6 +511,7 @@ export default function Assessment() {
                             value={String(assessment.asm_price_retake)}
                             onChange={(e) => setAssessment({ ...assessment, asm_price_retake: Number(e.target.value) })}
                             type="number"
+                            disabled={crud == 'view'}
                         />
                     </Grid>
                     <Grid className="md:grid-cols-2">
@@ -476,6 +521,7 @@ export default function Assessment() {
                             value={String(assessment.asm_question_total)}
                             onChange={(e) => setAssessment({ ...assessment, asm_question_total: Number(e.target.value) })}
                             type="number"
+                            disabled={crud == 'view'}
                         />
                         <Field
                             label="Total Questions (required)"
@@ -483,6 +529,7 @@ export default function Assessment() {
                             value={String(assessment.asm_question_required)}
                             onChange={(e) => setAssessment({ ...assessment, asm_question_required: Number(e.target.value) })}
                             type="number"
+                            disabled={crud == 'view'}
                         />
                     </Grid>
                     <Field
@@ -495,6 +542,7 @@ export default function Assessment() {
                             { label: 'Active', value: 'active' },
                             { label: 'Inactive', value: 'inactive' },
                         ]}
+                        disabled={crud == 'view'}
                     />
                 </div>
             </Form>
@@ -504,12 +552,14 @@ export default function Assessment() {
                 
                 footer={
                     <>
-                        <Button
-                            label="Cancel"
-                            className="w-24"
-                            onClick={() => setForm_question(false)}
-                            disabled={isLoading}
-                        />
+                        {crud != 'view' && (
+                            <Button
+                                label="Cancel"
+                                className="w-24"
+                                onClick={() => setForm_question(false)}
+                                disabled={isLoading}
+                            />
+                        )}
 
                         {crud == 'create' ? (
                             <Button
@@ -521,7 +571,8 @@ export default function Assessment() {
                                                         )
                                 }
                             />
-                        ) : (
+                        ) : 
+                        crud == 'edit' ? (
                             <Button
                                 label="Update"
                                 className="w-24"
@@ -532,6 +583,9 @@ export default function Assessment() {
                                 }
 
                             />
+                        ) : (
+                            <>
+                            </>
                         )}
 
                     </>
@@ -556,6 +610,7 @@ export default function Assessment() {
                                     updated[index].qst_question = e.target.value;
                                     setQuestions(updated);
                                 }}
+                                disabled={crud == 'view'}
                             />
 
                             {/* Options */}
@@ -570,6 +625,7 @@ export default function Assessment() {
                                             updated[index].qst_option_A = e.target.value;
                                             setQuestions(updated);
                                         }}
+                                        disabled={crud == 'view'}
                                     />
                                 </div>
 
@@ -583,6 +639,7 @@ export default function Assessment() {
                                             updated[index].qst_option_B = e.target.value;
                                             setQuestions(updated);
                                         }}
+                                        disabled={crud == 'view'}
                                     />
                                 </div>
 
@@ -596,6 +653,7 @@ export default function Assessment() {
                                             updated[index].qst_option_C = e.target.value;
                                             setQuestions(updated);
                                         }}
+                                        disabled={crud == 'view'}
                                     />
                                 </div>
 
@@ -609,13 +667,14 @@ export default function Assessment() {
                                             updated[index].qst_option_D = e.target.value;
                                             setQuestions(updated);
                                         }}
+                                        disabled={crud == 'view'}
                                     />
                                 </div>
                             </Grid>
 
                             {/* Correct Answer */}
                             <Field
-                                // label="Correct Answer"
+                                label="Correct Answer"
                                 placeholder="Select correct answer"
                                 value={question.qst_answer}
                                 onChange={(e) => {
@@ -630,6 +689,7 @@ export default function Assessment() {
                                     { label: 'C', value: 'C' },
                                     { label: 'D', value: 'D' },
                                 ]}
+                                disabled={crud == 'view'}
                             />
 
                         </div>
@@ -637,6 +697,21 @@ export default function Assessment() {
 
                 </div>
             </Form>
+
+            {/* Delete */}
+            <Alert
+                open={isAlert}
+                title="Delete this assessment?"
+                description="This action can't be undone."
+                isLoading={isLoading}
+                confirmLabel="Delete"
+                onCancel={() => setIs_alert(false)}
+                onConfirm={() => {
+                    // do your action here
+                    handleDelete_assessment()
+                }}
+            />
+
         </div>
     );
 }

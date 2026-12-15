@@ -46,8 +46,8 @@ export default function Dashboard() {
           console.error("Error fetching:", error.response?.data ?? error);
         })
         .finally(() => {
-                if (!signal?.aborted) 
-                    setSpinner(false);
+          if (!signal?.aborted) 
+              setSpinner(false);
         });
     }, [user?.id]);
 

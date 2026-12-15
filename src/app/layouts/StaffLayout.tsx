@@ -188,7 +188,11 @@ export default function StaffLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
 
           {/* Top Bar */}
-          <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center px-4 md:px-6">
+           <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center px-5 md:px-8 shadow-sm">
+            {/* <h1 className="text-xl font-bold text-gray-800 tracking-tight">
+                Course Management
+            </h1> */}
+            
             <div className="ml-auto flex items-center gap-3">
                 
                 {/* a. label */}

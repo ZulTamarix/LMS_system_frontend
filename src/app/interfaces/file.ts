@@ -1,3 +1,4 @@
+import { Course_type } from "./course";
 import { Material_type } from "./material";
 
 export type File_type = {
@@ -14,5 +15,6 @@ export type File_type = {
     fil_isRequired: number;
     fil_status: string;
 
-    material?: Material_type
+    material?: Material_type;
+    course?: Course_type;
 };

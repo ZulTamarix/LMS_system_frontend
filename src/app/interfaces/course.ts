@@ -14,6 +14,7 @@ export interface Course_type {
     crs_duration: number | "",
     crs_status: 'active' | 'inactive';
     crs_isAssessment: number,
+    crs_isPublish: number,
 
     total_learner?: number;
 
